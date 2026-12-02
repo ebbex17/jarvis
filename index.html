@@ -1,508 +1,132 @@
 <!doctype html>
-<html lang="sv">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#020b13">
-  <title>JARVIS // Bilingual Demo System</title>
-  <style>
-    :root{
-      --cyan:#61eaff;--cyan2:#00a7c7;--blue:#0969ff;--ink:#02070d;--panel:rgba(4,20,31,.75);
-      --line:rgba(90,230,255,.28);--text:#d7f8ff;--muted:#6f9dac;--good:#56ffb4;--warn:#ffd369;
-      --red:#ff304f;--red2:#7d0019;--core-size:min(43vw,520px);--shadow:0 0 22px rgba(61,225,255,.28)
-    }
-    *{box-sizing:border-box}
-    html,body{height:100%;margin:0;overflow:hidden;background:#01070c;color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
-    body{background:
-      radial-gradient(circle at 50% 43%,rgba(0,137,171,.18),transparent 34%),
-      linear-gradient(rgba(27,180,210,.035) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(27,180,210,.035) 1px,transparent 1px),#01070c;
-      background-size:auto,38px 38px,38px 38px,auto}
-    body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(79,226,255,.018) 3px 4px);mix-blend-mode:screen}
-    button,input,select{font:inherit}
-    button{cursor:pointer}
-    .hidden{display:none!important}
-    .topbar{height:68px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(0,19,30,.88),rgba(1,33,48,.55),rgba(0,19,30,.88));position:relative;z-index:30}
-    .brand{font-size:13px;letter-spacing:.34em;color:var(--cyan);text-shadow:0 0 15px rgba(97,234,255,.7)}
-    .brand b{font-weight:600}.brand small{display:block;color:var(--muted);letter-spacing:.18em;margin-top:4px;font-size:8px}
-    .status-pill{display:flex;align-items:center;gap:9px;padding:8px 15px;border:1px solid var(--line);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);background:rgba(6,38,50,.55);font:600 11px/1 monospace;letter-spacing:.12em;text-transform:uppercase}
-    .status-dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 12px var(--good);animation:dot 1.8s infinite}
-    .clock{text-align:right;font:500 18px/1.1 Consolas,monospace;letter-spacing:.12em;color:var(--cyan)}
-    .clock small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
-    .layout{height:calc(100% - 124px);display:grid;grid-template-columns:270px 1fr 280px;gap:14px;padding:14px;position:relative;z-index:5}
-    .panel{position:relative;border:1px solid var(--line);background:linear-gradient(145deg,rgba(4,25,37,.84),rgba(0,10,17,.72));box-shadow:inset 0 0 36px rgba(0,119,151,.06),var(--shadow);clip-path:polygon(0 11px,11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%)}
-    .panel::before,.panel::after{content:"";position:absolute;background:var(--cyan);opacity:.8}.panel::before{top:0;left:12px;width:45px;height:2px}.panel::after{bottom:0;right:12px;width:45px;height:2px}
-    .panel-title{padding:14px 15px 10px;color:var(--cyan);font:600 10px/1 monospace;letter-spacing:.24em;border-bottom:1px solid rgba(80,220,255,.12)}
-    .control-list{padding:10px;display:grid;gap:7px;overflow:auto;max-height:calc(100% - 45px)}
-    .hud-btn{position:relative;border:1px solid rgba(93,222,250,.25);background:linear-gradient(90deg,rgba(4,41,54,.8),rgba(3,17,25,.55));color:#b9eefa;text-align:left;padding:10px 12px 10px 40px;min-height:40px;letter-spacing:.11em;font:600 10px/1.2 Consolas,monospace;transition:.2s;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
-    .hud-btn span{position:absolute;left:11px;top:9px;font-size:18px;color:var(--cyan)}
-    .hud-btn:hover,.hud-btn:focus-visible{outline:none;color:white;border-color:var(--cyan);transform:translateX(3px);box-shadow:0 0 16px rgba(80,225,255,.2)}
-    .hud-btn.danger{border-color:rgba(255,48,79,.45);color:#ff9daf}.hud-btn.danger span{color:var(--red)}
-    .stage{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden}
-    .stage::before{content:"";position:absolute;inset:7%;border:1px solid rgba(64,217,244,.08);border-radius:50%;animation:breathe 5s ease-in-out infinite}
-    .grid-floor{position:absolute;width:95%;height:42%;bottom:-19%;transform:perspective(300px) rotateX(63deg);background:linear-gradient(rgba(60,223,250,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(60,223,250,.10) 1px,transparent 1px);background-size:35px 35px;mask-image:linear-gradient(to bottom,transparent,#000 24%,transparent);opacity:.6}
-    .core-wrap{width:var(--core-size);height:var(--core-size);position:relative;display:grid;place-items:center;filter:drop-shadow(0 0 25px rgba(44,215,255,.16));transition:filter .5s}
-    .core-wrap>*{position:absolute}
-    .ring{border-radius:50%;border:1px solid rgba(83,226,255,.5);box-shadow:inset 0 0 16px rgba(55,221,255,.08),0 0 12px rgba(55,221,255,.12)}
-    .ring.r1{inset:1%;border-style:dashed;border-width:2px;animation:spin 24s linear infinite}
-    .ring.r2{inset:8%;border-width:3px;border-color:transparent var(--cyan2);animation:spinR 13s linear infinite}
-    .ring.r3{inset:15%;border:1px dotted rgba(97,234,255,.7);animation:spin 10s linear infinite}
-    .ring.r4{inset:23%;border-width:7px;border-color:rgba(40,201,231,.16) transparent rgba(40,201,231,.5);animation:spinR 6s linear infinite}
-    .arc{inset:5%;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 7%,rgba(86,235,255,.8) 7.2% 8%,transparent 8.2% 23%,rgba(86,235,255,.35) 23.2% 27%,transparent 27.2% 55%,rgba(86,235,255,.7) 55.2% 57%,transparent 57.2%);mask:radial-gradient(transparent 65%,#000 66% 69%,transparent 70%);animation:spin 19s linear infinite}
-    .ticks{inset:12%;border-radius:50%;background:repeating-conic-gradient(rgba(112,239,255,.55) 0 1deg,transparent 1deg 7deg);mask:radial-gradient(transparent 80%,#000 81% 84%,transparent 85%);animation:spinR 40s linear infinite}
-    .orbit{inset:18%;border:1px solid rgba(88,231,255,.16);border-radius:50%;animation:spin 8s linear infinite}.orbit::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:white;box-shadow:0 0 16px 5px var(--cyan);top:12%;left:12%}
-    .core{width:48%;height:48%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#eaffff 0 2%,#8df4ff 3% 6%,rgba(33,213,242,.6) 7% 12%,rgba(4,66,83,.45) 26%,rgba(1,13,22,.9) 60%);border:1px solid rgba(181,250,255,.75);box-shadow:0 0 25px rgba(100,237,255,.7),inset 0 0 45px rgba(52,222,255,.45);animation:corePulse 2.6s ease-in-out infinite}
-    .core::before{content:"";position:absolute;inset:12%;border-radius:50%;border:1px solid rgba(200,252,255,.6);background:repeating-conic-gradient(from 45deg,rgba(156,248,255,.22) 0 3deg,transparent 3deg 13deg);mask:radial-gradient(transparent 48%,#000 49% 78%,transparent 79%);animation:spinR 9s linear infinite}
-    .core-copy{text-align:center;z-index:3;text-shadow:0 0 15px #54ddff;pointer-events:none}
-    .core-copy h1{font:200 clamp(22px,4vw,52px)/1 Rajdhani,Segoe UI,sans-serif;letter-spacing:.28em;margin:0 0 7px .28em;color:#e8fdff}
-    .core-copy p{font:600 clamp(7px,.8vw,10px)/1.2 Consolas,monospace;letter-spacing:.25em;color:var(--cyan);margin:0;text-transform:uppercase}
-    .scanner{width:68%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);box-shadow:0 0 12px var(--cyan);animation:scan 3.5s ease-in-out infinite;opacity:.65}
-    .wave{bottom:5%;height:34px;width:70%;display:flex;align-items:center;justify-content:center;gap:4px}
-    .wave i{display:block;width:2px;height:5px;background:var(--cyan);box-shadow:0 0 5px var(--cyan);animation:wave 1.1s ease-in-out infinite;animation-play-state:paused}.wave i:nth-child(2n){animation-delay:.12s}.wave i:nth-child(3n){animation-delay:.25s}.wave i:nth-child(4n){animation-delay:.38s}
-    body.is-listening .wave i,body.is-speaking .wave i{animation-play-state:running}
-    .language-chip{position:absolute;top:11%;right:8%;border:1px solid var(--line);padding:8px 10px;color:var(--cyan);font:600 9px Consolas;letter-spacing:.15em;background:rgba(1,18,28,.7)}
-    .wake-copy{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:100%;text-align:center;color:var(--muted);font:500 10px Consolas;letter-spacing:.12em}.wake-copy strong{color:var(--cyan)}
-    .telemetry{padding:11px;height:calc(100% - 45px);display:flex;flex-direction:column;gap:10px}
-    .metric{border-left:2px solid var(--cyan2);padding:7px 9px;background:rgba(0,40,53,.28)}.metric label{display:flex;justify-content:space-between;font:600 9px Consolas;color:#91c9d6;letter-spacing:.1em}.bar{height:3px;background:rgba(70,220,250,.12);margin-top:7px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan2),var(--cyan));box-shadow:0 0 8px var(--cyan);transition:width .5s}
-    .log{flex:1;min-height:90px;overflow:auto;border-top:1px solid rgba(85,220,250,.12);padding-top:8px;font:9px/1.55 Consolas;color:#79aebb}.log div{margin-bottom:5px}.log time{color:var(--cyan2);margin-right:6px}.log .hot{color:#ff8da0}.log .ok{color:var(--good)}
-    .recognition-box{border:1px solid rgba(88,226,255,.17);padding:9px;background:rgba(0,8,13,.45);font:10px/1.4 Consolas;min-height:54px;color:#a7d5df}.recognition-box b{color:var(--cyan);display:block;font-size:8px;letter-spacing:.15em;margin-bottom:4px}
-    .bottom{height:56px;border-top:1px solid var(--line);background:rgba(1,14,22,.94);display:grid;grid-template-columns:1fr minmax(260px,650px) 1fr;align-items:center;padding:0 20px;position:relative;z-index:30}
-    .bottom-note{font:9px Consolas;color:var(--muted);letter-spacing:.08em}.bottom-note.right{text-align:right}
-    .command{display:flex;border:1px solid rgba(87,230,255,.35);background:rgba(3,28,39,.75);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
-    .command input{flex:1;min-width:0;padding:10px 13px;color:white;background:transparent;border:0;outline:0;font:11px Consolas}.command button{width:48px;border:0;border-left:1px solid var(--line);background:rgba(17,129,154,.25);color:var(--cyan)}
-    .modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(0,5,9,.83);backdrop-filter:blur(7px);padding:22px}.modal-card{width:min(960px,96vw);max-height:90vh;overflow:auto;border:1px solid rgba(93,232,255,.55);background:linear-gradient(145deg,rgba(3,28,40,.98),rgba(1,9,16,.98));box-shadow:0 0 60px rgba(0,196,240,.2);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
-    .modal-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);color:var(--cyan);font:600 12px Consolas;letter-spacing:.2em}.close{border:1px solid var(--line);background:transparent;color:var(--cyan);width:30px;height:30px}.modal-body{padding:18px}
-    .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.setting{border:1px solid rgba(91,223,250,.16);padding:13px;background:rgba(0,17,25,.55)}.setting label{display:block;color:#9ac7d1;font:600 9px Consolas;letter-spacing:.12em;margin-bottom:8px}.setting select,.setting input[type=text]{width:100%;background:#03131c;color:#dcfaff;border:1px solid rgba(90,228,255,.28);padding:9px}.setting button{margin-top:8px;padding:7px 12px;border:1px solid var(--line);background:rgba(15,104,126,.2);color:var(--cyan)}
-    .toggle{display:flex!important;align-items:center;gap:8px;letter-spacing:.05em!important}.toggle input{accent-color:#35daf4}
-    .radar-wrap{display:grid;grid-template-columns:minmax(420px,1fr) 220px;gap:16px}.classroom{aspect-ratio:1.6;position:relative;border:1px solid rgba(95,240,173,.45);overflow:hidden;background:linear-gradient(rgba(59,255,166,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(59,255,166,.045) 1px,transparent 1px),#03130f;background-size:30px 30px}.classroom::after{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 84%,rgba(88,255,177,.18) 92%,transparent 100%);animation:spin 4s linear infinite;transform-origin:center;pointer-events:none}.whiteboard{position:absolute;top:4%;left:26%;right:26%;height:6%;border:1px solid #4fe2a0;color:#75ffc0;text-align:center;font:8px/2 Consolas}.door{position:absolute;right:2%;bottom:4%;width:5%;height:16%;border:1px solid #40b782}.desk{position:absolute;width:7%;height:4%;border:1px solid rgba(83,224,160,.18);background:rgba(42,147,102,.08)}.contact{position:absolute;width:13px;height:13px;border:1px solid #64ffb8;border-radius:50%;background:#0b7d52;box-shadow:0 0 10px #37f79b;opacity:0;transform:scale(.2);transition:.35s;z-index:5}.contact::after{content:attr(data-n);position:absolute;top:14px;left:50%;transform:translateX(-50%);font:7px Consolas;color:#8dffc7;white-space:nowrap}.contact.found{opacity:1;transform:scale(1)}.contact.teacher{background:#a90029;border-color:#ff335d;box-shadow:0 0 16px #ff234f}.contact.teacher::after{color:#ff6c88;font-weight:bold}.radar-info{border:1px solid rgba(92,231,172,.25);padding:12px;color:#9ee4c0;font:10px/1.55 Consolas}.radar-info strong{font-size:28px;color:#61ffb5}.radar-info .enemy{color:#ff4d6d}.radar-actions{display:grid;gap:8px;margin-top:15px}.action{border:1px solid var(--line);background:rgba(10,91,109,.18);color:var(--cyan);padding:9px}
-    .map-search{display:flex;gap:8px;margin-bottom:12px}.map-search input{flex:1;padding:10px;background:#03131c;color:white;border:1px solid var(--line)}.map-search button{padding:0 18px;border:1px solid var(--line);background:#073846;color:var(--cyan)}#mapFrame{width:100%;height:min(58vh,520px);border:1px solid var(--line);background:#06121a}
-    .gesture-grid{display:grid;grid-template-columns:minmax(420px,1fr) 250px;gap:14px}.camera-box{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;border:1px solid var(--line)}#gestureVideo,#gestureCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.gesture-readout{border:1px solid var(--line);padding:13px;font:10px/1.55 Consolas}.gesture-name{font-size:22px;color:var(--cyan);margin:8px 0}.gesture-list{display:grid;gap:6px;margin-top:12px}.gesture-list div{padding:6px;border-left:2px solid var(--cyan2);background:rgba(5,50,64,.3)}
-    .identity{display:grid;place-items:center;text-align:center;min-height:340px}.face-scan{width:210px;height:260px;border:1px solid var(--cyan);border-radius:44% 44% 36% 36%;position:relative;box-shadow:inset 0 0 30px rgba(55,223,255,.14),0 0 25px rgba(55,223,255,.14);overflow:hidden}.face-scan::after{content:"";position:absolute;left:0;right:0;height:2px;background:var(--cyan);box-shadow:0 0 18px var(--cyan);animation:scanFace 2s infinite}.identity h2{letter-spacing:.25em;color:var(--cyan)}
-    .diagnostic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.diag-item{padding:12px;border:1px solid rgba(90,220,250,.18);display:flex;justify-content:space-between;font:10px Consolas}.diag-item b{color:var(--good)}
-    .presentation{position:fixed;inset:0;z-index:400;background:radial-gradient(circle at center,rgba(0,85,110,.42),#01070d 55%);display:grid;place-items:center;text-align:center}.presentation-inner{width:min(780px,86vw)}.presentation-kicker{color:var(--cyan);letter-spacing:.35em;font:11px Consolas}.presentation h2{font:200 clamp(32px,6vw,68px) Rajdhani,Segoe UI;color:white;letter-spacing:.16em;margin:18px 0;text-shadow:0 0 25px var(--cyan)}.presentation p{color:#a9d8e3;font:15px/1.6 Consolas;min-height:48px}.progress{height:3px;background:rgba(90,220,250,.15);margin:26px 0}.progress i{display:block;height:100%;width:0;background:var(--cyan);box-shadow:0 0 12px var(--cyan);transition:width .7s}.cancel-presentation{border:1px solid rgba(90,220,250,.3);background:transparent;color:#8fc8d4;padding:8px 14px}
-    .secret{position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:#000;color:white;text-align:center}.secret::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(34,217,255,.24),transparent 45%);animation:breathe 2s infinite}.secret h2{font:200 clamp(35px,8vw,90px) Rajdhani;letter-spacing:.3em;text-shadow:0 0 28px #48dfff;z-index:2}.secret p{position:absolute;bottom:20%;font:12px Consolas;color:var(--cyan);letter-spacing:.25em;z-index:2}
-    .toast{position:fixed;z-index:600;left:50%;bottom:75px;transform:translate(-50%,20px);padding:10px 18px;border:1px solid var(--line);background:rgba(2,24,34,.96);color:#bceefa;font:10px Consolas;letter-spacing:.08em;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
-    body.war{--cyan:#ff3e5c;--cyan2:#a60028;--line:rgba(255,50,83,.35);--shadow:0 0 22px rgba(255,34,70,.24);background-color:#100106;background-image:radial-gradient(circle at 50% 43%,rgba(185,0,38,.22),transparent 34%),linear-gradient(rgba(255,27,68,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,27,68,.035) 1px,transparent 1px)}
-    body.war .core-wrap{filter:drop-shadow(0 0 28px rgba(255,30,68,.35))}.war-banner{position:fixed;top:69px;left:50%;transform:translateX(-50%);z-index:80;background:rgba(90,0,19,.88);border:1px solid #ff3457;color:#ffafbc;padding:7px 24px;font:700 10px Consolas;letter-spacing:.22em;animation:flash 1.1s infinite}
-    body.is-awake .core-wrap{filter:drop-shadow(0 0 38px rgba(83,233,255,.4))}body.is-awake .core{animation-duration:1s}body.is-speaking .ring.r4{animation-duration:1.2s}
-    @keyframes spin{to{transform:rotate(360deg)}}@keyframes spinR{to{transform:rotate(-360deg)}}@keyframes corePulse{50%{box-shadow:0 0 43px rgba(100,237,255,.95),inset 0 0 55px rgba(52,222,255,.65);transform:scale(1.025)}}@keyframes dot{50%{opacity:.35}}@keyframes breathe{50%{transform:scale(1.035);opacity:.55}}@keyframes scan{0%,100%{transform:translateY(-115px);opacity:.1}50%{transform:translateY(115px);opacity:1}}@keyframes scanFace{0%{top:0}100%{top:100%}}@keyframes wave{0%,100%{height:4px}50%{height:28px}}@keyframes flash{50%{opacity:.55}}
-    @media(max-width:1000px){.layout{grid-template-columns:220px 1fr}.right-panel{display:none}.core-wrap{--core-size:min(54vw,470px)}}
-    @media(max-width:720px){.topbar{grid-template-columns:1fr auto;padding:0 12px}.status-pill{display:none}.layout{grid-template-columns:1fr;height:calc(100% - 124px)}.left-panel{position:absolute;z-index:40;left:10px;top:10px;width:55px;background:transparent;border:0;box-shadow:none;clip-path:none}.left-panel .panel-title{display:none}.control-list{padding:0;overflow:visible}.hud-btn{width:42px;height:42px;padding:0;margin-bottom:4px}.hud-btn span{left:11px;top:9px}.hud-btn:not(:hover){font-size:0}.stage{height:100%}.core-wrap{--core-size:min(88vw,450px)}.bottom{grid-template-columns:1fr;padding:0 10px}.bottom-note{display:none}.radar-wrap,.gesture-grid,.settings-grid{grid-template-columns:1fr}.radar-wrap,.gesture-grid{min-width:640px}.modal-body{overflow:auto}.clock{font-size:14px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#02070d">
+<link rel="icon" href="data:,">
+<title>JARVIS // Ebbe Interface</title>
+<style>
+:root{--cyan:#28e7ff;--cyan2:#77f6ff;--blue:#087eaa;--green:#4dff9a;--amber:#ffc857;--red:#ff304f;--ink:#02070d;--panel:rgba(4,20,31,.82);--line:rgba(40,231,255,.24);--glow:0 0 10px rgba(40,231,255,.7),0 0 28px rgba(40,231,255,.2)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 38%,#073349 0,#03131e 30%,#010509 72%);color:#d9fbff;font-family:Inter,ui-monospace,"SFMono-Regular",Consolas,monospace;overflow-x:hidden}body{min-height:100vh}
+button,input,select{font:inherit}button{color:var(--cyan2);background:rgba(3,30,44,.78);border:1px solid rgba(40,231,255,.45);border-radius:4px;padding:.7rem .9rem;cursor:pointer;letter-spacing:.08em;text-transform:uppercase;transition:.2s}button:hover,button:focus-visible{border-color:var(--cyan2);box-shadow:var(--glow);outline:0;background:rgba(8,55,72,.92)}button.danger{color:#ff8296;border-color:rgba(255,48,79,.55)}button.primary{background:rgba(11,112,139,.52);color:white}.hidden{display:none!important}
+#boot{position:fixed;inset:0;z-index:1000;background:#010407;display:grid;place-items:center;padding:24px}.boot-card{width:min(700px,94vw);border:1px solid var(--line);background:rgba(1,9,14,.96);padding:clamp(24px,5vw,52px);text-align:center;box-shadow:0 0 80px rgba(40,231,255,.12);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}.boot-logo{font-size:clamp(2.5rem,9vw,6rem);letter-spacing:.28em;margin-left:.28em;color:white;text-shadow:var(--glow)}.boot-line{height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);margin:25px 0;animation:pulse 1.7s infinite}.micro{font-size:.69rem;letter-spacing:.16em;color:#70abb9;text-transform:uppercase}.boot-card p{color:#8ebec8;line-height:1.7}
+#app{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}.topbar{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px clamp(14px,3vw,32px);border-bottom:1px solid var(--line);background:rgba(1,8,13,.76);backdrop-filter:blur(12px);position:sticky;top:0;z-index:50}.brand{font-size:1.05rem;letter-spacing:.28em;color:white;text-shadow:var(--glow)}.status-row{display:flex;gap:17px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.status{font-size:.66rem;color:#77b5c2;letter-spacing:.1em}.status b{color:var(--green);font-weight:500}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);margin-right:6px}
+.workspace{display:grid;grid-template-columns:minmax(220px,290px) minmax(360px,1fr) minmax(230px,310px);gap:18px;padding:18px;max-width:1600px;margin:0 auto;width:100%}.panel{border:1px solid var(--line);background:linear-gradient(150deg,rgba(5,28,41,.78),rgba(1,8,13,.72));box-shadow:inset 0 0 35px rgba(40,231,255,.025);position:relative;clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}.panel:before{content:"";position:absolute;left:12px;top:0;width:34px;height:1px;background:var(--cyan);box-shadow:var(--glow)}.panel-title{padding:14px 15px 10px;border-bottom:1px solid rgba(40,231,255,.13);font-size:.72rem;letter-spacing:.16em;color:#8feeff;text-transform:uppercase}.module-list{padding:10px;display:grid;gap:7px}.module-list button{width:100%;text-align:left;font-size:.69rem;display:flex;justify-content:space-between;align-items:center}.module-list button span:last-child{color:#467e8b;font-size:.58rem}.note{margin:10px;padding:12px;border-left:2px solid var(--amber);background:rgba(255,200,87,.05);font-size:.66rem;line-height:1.6;color:#a7bfc4}
+.core-panel{min-height:670px;display:grid;grid-template-rows:1fr auto}.core-stage{position:relative;display:grid;place-items:center;min-height:510px;overflow:hidden}.grid-plane{position:absolute;inset:0;background-image:linear-gradient(rgba(40,231,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(40,231,255,.035) 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(circle,#000 15%,transparent 72%);animation:gridDrift 12s linear infinite}.core{width:min(340px,68vw);aspect-ratio:1;position:relative;border-radius:50%;display:grid;place-items:center;filter:drop-shadow(0 0 20px rgba(40,231,255,.35))}.ring{position:absolute;border-radius:50%;border:1px solid rgba(40,231,255,.55)}.r1{inset:0;border-style:dashed;animation:spin 19s linear infinite}.r2{inset:10%;border-width:2px;border-color:transparent var(--cyan) transparent var(--cyan);animation:spin 9s linear infinite reverse}.r3{inset:23%;border-style:dotted;animation:spin 6s linear infinite}.r4{inset:35%;border-width:3px;border-color:var(--cyan) transparent;animation:spin 3s linear infinite reverse}.core-center{width:21%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 32%,white 0 4%,var(--cyan2) 10%,#0ba5cf 31%,#03131e 70%);box-shadow:0 0 18px var(--cyan),0 0 60px rgba(40,231,255,.68);animation:corePulse 1.8s ease-in-out infinite}.orbit{position:absolute;inset:4%;border-radius:50%;animation:spin 5.5s linear infinite}.orbit:after{content:"";position:absolute;left:50%;top:-4px;width:9px;height:9px;border-radius:50%;background:white;box-shadow:0 0 17px var(--cyan)}.wave{position:absolute;bottom:38px;display:flex;align-items:center;gap:4px;height:38px}.wave i{display:block;width:3px;height:7px;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:wave .9s ease-in-out infinite}.wave i:nth-child(2n){animation-delay:.12s}.wave i:nth-child(3n){animation-delay:.25s}.core-label{position:absolute;top:31px;text-align:center}.core-label strong{display:block;font-size:.76rem;letter-spacing:.22em}.core-label small{color:#4e96a6;font-size:.59rem;letter-spacing:.14em}
+.command-area{border-top:1px solid var(--line);padding:14px;background:rgba(0,7,12,.65)}.command-row{display:grid;grid-template-columns:1fr auto;gap:9px}.command-row input{min-width:0;background:#020b11;border:1px solid rgba(40,231,255,.35);color:white;padding:12px 13px;outline:none}.command-row input:focus{border-color:var(--cyan);box-shadow:inset 0 0 18px rgba(40,231,255,.06)}#response{min-height:54px;padding:12px 2px 2px;color:#a6dce5;font-size:.76rem;line-height:1.55}#response:before{content:"JARVIS  ";color:var(--cyan);letter-spacing:.1em}
+.telemetry{padding:12px}.metric{margin:0 0 15px}.metric-head{display:flex;justify-content:space-between;font-size:.63rem;color:#78aab5;margin-bottom:6px}.bar{height:4px;background:#071119}.bar i{display:block;height:100%;background:linear-gradient(90deg,#087eaa,var(--cyan));box-shadow:0 0 8px rgba(40,231,255,.5)}#log{height:245px;overflow:auto;border-top:1px solid rgba(40,231,255,.12);padding:9px 12px;font-size:.6rem;line-height:1.65;color:#5e929d}#log div{border-bottom:1px solid rgba(40,231,255,.06);padding:4px 0}#log time{color:#327384;margin-right:6px}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px}.quick-grid button{font-size:.6rem;padding:.65rem .4rem}
+.footer{padding:10px 20px;text-align:center;color:#396d78;font-size:.58rem;letter-spacing:.1em;border-top:1px solid rgba(40,231,255,.1)}
+.modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:18px;background:rgba(0,3,7,.86);backdrop-filter:blur(8px)}.modal-card{width:min(900px,96vw);max-height:92vh;overflow:auto;background:#031019;border:1px solid rgba(40,231,255,.5);box-shadow:0 0 70px rgba(40,231,255,.15);clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid var(--line)}.modal-head h2{font-size:.85rem;letter-spacing:.18em;margin:0}.modal-body{padding:18px}.close{font-size:.65rem;padding:.5rem .65rem}.disclaimer{font-size:.62rem;line-height:1.55;color:#769da6;border:1px solid rgba(255,200,87,.25);background:rgba(255,200,87,.04);padding:10px;margin-top:14px}
+/* Identify Ebbe */
+#identifyModal{background:radial-gradient(circle at 50% 46%,rgba(4,52,68,.92),rgba(0,4,8,.96) 63%)}#identifyCard{width:min(920px,97vw);background:transparent;border:0;box-shadow:none;overflow:visible}.identify-layout{display:grid;grid-template-columns:minmax(350px,1.05fr) minmax(250px,.75fr);gap:clamp(18px,4vw,46px);align-items:center;padding:12px}.face-rig{width:min(500px,88vw);aspect-ratio:1;position:relative;margin:auto;display:grid;place-items:center}.face-ring{position:absolute;inset:0;border:1px solid rgba(40,231,255,.42);border-radius:50%;animation:spin 18s linear infinite}.face-ring:before,.face-ring:after{content:"";position:absolute;inset:6%;border-radius:50%;border:1px dashed rgba(40,231,255,.23)}.face-ring:after{inset:16%;border-style:solid;border-color:rgba(40,231,255,.13);box-shadow:inset 0 0 38px rgba(40,231,255,.08)}.tick-ring{position:absolute;inset:2%;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--cyan) 0deg .45deg,transparent .45deg 4deg);mask:radial-gradient(transparent 0 92%,#000 92.3% 100%);opacity:.55;animation:spin 28s linear infinite reverse}.camera-disc{position:absolute;width:72%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#092d39,#01070b 70%);border:2px solid rgba(40,231,255,.75);box-shadow:0 0 23px rgba(40,231,255,.42),inset 0 0 35px rgba(40,231,255,.2);isolation:isolate}.camera-disc video,.camera-disc canvas,.camera-disc .camera-fallback{position:absolute;inset:0;width:100%;height:100%}.camera-disc video{object-fit:cover;object-position:50% 50%;transform:scaleX(-1);z-index:1;background:#01070b}.camera-disc canvas{z-index:3;pointer-events:none}.camera-fallback{z-index:0;display:grid;place-items:center;text-align:center;padding:25%;color:#518894;font-size:.65rem;line-height:1.6}.scan-grid{position:absolute;inset:0;z-index:2;pointer-events:none;background-image:linear-gradient(rgba(40,231,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(40,231,255,.1) 1px,transparent 1px);background-size:34px 34px;mix-blend-mode:screen;opacity:.34}.scan-line{position:absolute;z-index:4;left:3%;right:3%;height:3px;top:10%;background:linear-gradient(90deg,transparent,var(--cyan2),transparent);box-shadow:0 0 16px var(--cyan),0 10px 35px rgba(40,231,255,.5);animation:faceScan 2.25s ease-in-out infinite alternate}.face-guide{position:absolute;z-index:4;left:26%;right:26%;top:17%;bottom:15%;border:1px solid rgba(95,247,255,.75);border-radius:48% 48% 44% 44%;box-shadow:inset 0 0 22px rgba(40,231,255,.08)}.face-guide:before,.face-guide:after{content:"";position:absolute;width:25%;height:14%;border-top:2px solid var(--cyan2);top:38%}.face-guide:before{left:10%;border-left:2px solid var(--cyan2)}.face-guide:after{right:10%;border-right:2px solid var(--cyan2)}.target-corners{position:absolute;inset:11%;z-index:4;border:0}.target-corners i{position:absolute;width:27px;height:27px;border-color:var(--cyan2)}.target-corners i:nth-child(1){left:0;top:0;border-left:2px solid;border-top:2px solid}.target-corners i:nth-child(2){right:0;top:0;border-right:2px solid;border-top:2px solid}.target-corners i:nth-child(3){left:0;bottom:0;border-left:2px solid;border-bottom:2px solid}.target-corners i:nth-child(4){right:0;bottom:0;border-right:2px solid;border-bottom:2px solid}.lock-badge{position:absolute;z-index:6;bottom:7%;left:50%;transform:translateX(-50%);background:rgba(0,10,15,.82);border:1px solid var(--cyan);padding:6px 10px;font-size:.57rem;letter-spacing:.14em;white-space:nowrap;color:white}.face-rig.verified .camera-disc{border-color:var(--green);box-shadow:0 0 28px rgba(77,255,154,.65)}.face-rig.verified .face-guide,.face-rig.verified .target-corners i{border-color:var(--green)}.face-rig.verified .scan-line{animation:none;top:50%;background:var(--green)}.face-rig.verified .lock-badge{border-color:var(--green);color:var(--green)}
+.identify-info h1{font-size:clamp(1.4rem,4vw,2.5rem);letter-spacing:.14em;margin:.2rem 0;color:white;text-shadow:var(--glow)}.identify-info .sub{font-size:.67rem;color:#66acbb;letter-spacing:.16em}.scan-status{margin:24px 0 10px;color:var(--cyan2);font-size:.78rem;min-height:20px}.scan-progress{height:6px;background:#07161c;overflow:hidden}.scan-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan2));box-shadow:0 0 12px var(--cyan);transition:width .18s linear}.bio-table{margin-top:18px;border-top:1px solid var(--line)}.bio-row{display:flex;justify-content:space-between;gap:15px;padding:8px 0;border-bottom:1px solid rgba(40,231,255,.1);font-size:.65rem}.bio-row span:first-child{color:#568c98}.bio-row span:last-child{text-align:right;color:#c9faff}.bio-row .pending{color:#65818a}.bio-row .pass{color:var(--green)}
+/* Radar */
+.radar-layout{display:grid;grid-template-columns:minmax(390px,1fr) minmax(220px,.55fr);gap:18px}.classroom{position:relative;min-height:500px;border:1px solid rgba(40,231,255,.25);background:linear-gradient(90deg,rgba(40,231,255,.035) 1px,transparent 1px),linear-gradient(rgba(40,231,255,.035) 1px,transparent 1px),#020a0f;background-size:32px 32px;overflow:hidden}.whiteboard{position:absolute;top:3%;left:22%;right:22%;height:5%;border:1px solid #258aa0;text-align:center;font-size:.55rem;color:#4a929f;padding:5px}.door{position:absolute;right:1%;bottom:8%;width:8%;height:18%;border:1px solid var(--amber);font-size:.5rem;display:grid;place-items:center;color:var(--amber)}.teacher-desk{position:absolute;top:13%;left:39%;width:22%;height:7%;border:1px solid #2b8798;font-size:.52rem;display:grid;place-items:center}.contact{position:absolute;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%) scale(0);border:2px solid var(--green);background:rgba(77,255,154,.25);box-shadow:0 0 12px rgba(77,255,154,.6);transition:.35s;cursor:pointer}.contact.visible{transform:translate(-50%,-50%) scale(1)}.contact:after{content:attr(data-n);position:absolute;left:24px;top:3px;color:#75dbaa;font-size:.48rem;white-space:nowrap}.contact.teacher{border-color:var(--red);background:rgba(255,48,79,.3);box-shadow:0 0 15px var(--red);animation:threat 1.2s infinite}.contact.teacher:after{color:#ff748a}.radar-sweep{position:absolute;inset:-20%;background:conic-gradient(from 0deg,transparent 0 320deg,rgba(40,231,255,.24) 350deg,transparent 360deg);animation:spin 4s linear infinite;pointer-events:none}.radar-side{font-size:.7rem}.radar-count{font-size:2rem;color:white;text-shadow:var(--glow)}
+/* Other module content */
+.map-frame{width:100%;height:min(56vh,520px);border:1px solid var(--line);background:#061017}.map-search{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}.map-search input,.settings-grid input,.settings-grid select{background:#020a10;color:white;border:1px solid rgba(40,231,255,.35);padding:10px;width:100%}.gesture-view{display:grid;grid-template-columns:minmax(300px,1fr) minmax(230px,.6fr);gap:16px}.video-box{position:relative;min-height:360px;background:#01080d;border:1px solid var(--line);overflow:hidden}.video-box video,.video-box canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.video-box canvas{transform:none;z-index:2}.gesture-result{font-size:2rem;color:white;margin:12px 0}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.settings-grid label{font-size:.66rem;color:#77a8b3;display:grid;gap:6px}.war{--cyan:#ff304f;--cyan2:#ff8a9d;--blue:#9e1028;--line:rgba(255,48,79,.28);background:radial-gradient(circle at 50% 35%,#4b0713 0,#170207 42%,#030103 78%)}.war .topbar{background:rgba(31,0,7,.85)}.war-alert{position:fixed;top:62px;left:0;right:0;z-index:40;background:rgba(170,0,25,.88);color:white;text-align:center;padding:7px;font-size:.68rem;letter-spacing:.25em;animation:pulse .85s infinite}.toast{position:fixed;right:20px;bottom:20px;z-index:500;max-width:360px;background:#051821;border:1px solid var(--cyan);padding:12px 15px;font-size:.7rem;box-shadow:var(--glow)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{opacity:.42}}@keyframes corePulse{50%{transform:scale(1.18);filter:brightness(1.4)}}@keyframes wave{50%{height:34px}}@keyframes gridDrift{to{background-position:38px 38px}}@keyframes faceScan{from{top:8%}to{top:91%}}@keyframes threat{50%{box-shadow:0 0 26px 8px rgba(255,48,79,.4)}}
+@media(max-width:1050px){.workspace{grid-template-columns:220px 1fr}.right-panel{grid-column:1/-1}.right-panel .telemetry{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.right-panel #log{height:130px}.identify-layout,.radar-layout,.gesture-view{grid-template-columns:1fr}.radar-side{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}}@media(max-width:720px){.workspace{grid-template-columns:1fr;padding:9px}.left-panel{order:2}.core-panel{order:1;min-height:610px}.right-panel{order:3}.topbar{align-items:flex-start}.status-row .status:nth-child(2){display:none}.identify-layout{padding:0}.face-rig{width:min(420px,88vw)}.identify-info{text-align:center}.bio-row{text-align:left}.radar-layout{display:block}.classroom{min-height:430px}.radar-side{margin-top:12px}.settings-grid{grid-template-columns:1fr}.right-panel .telemetry{grid-template-columns:1fr 1fr}.modal{padding:8px}.modal-body{padding:12px}}
+</style>
 </head>
 <body>
-  <div id="warBanner" class="war-banner hidden">⚠ WAR MODE // SIMULATED DEFENSE PROTOCOL ⚠</div>
-  <header class="topbar">
-    <div class="brand"><b>J.A.R.V.I.S.</b><small>JUST A RATHER VERY INTELLIGENT SYSTEM</small></div>
-    <div class="status-pill"><i class="status-dot"></i><span id="systemStatus">INITIALIZING</span></div>
-    <div class="clock"><span id="clock">00:00:00</span><small id="date">SYSTEM DATE</small></div>
-  </header>
-
-  <main class="layout">
-    <aside class="panel left-panel">
-      <div class="panel-title">SYSTEM FUNCTIONS</div>
-      <div class="control-list">
-        <button class="hud-btn danger" data-action="war"><span>⚠</span>WAR MODE</button>
-        <button class="hud-btn" data-action="radar"><span>◉</span>TACTICAL RADAR</button>
-        <button class="hud-btn" data-action="gesture"><span>✋</span>GESTURE CONTROL</button>
-        <button class="hud-btn" data-action="map"><span>⌖</span>GLOBAL POSITIONING</button>
-        <button class="hud-btn" data-action="identify"><span>◎</span>IDENTIFY EBBE</button>
-        <button class="hud-btn" data-action="presentation"><span>▶</span>PRESENTATION MODE</button>
-        <button class="hud-btn" data-action="classroom"><span>▣</span>OPEN CLASSROOM</button>
-        <button class="hud-btn" data-action="diagnostics"><span>⌁</span>DIAGNOSTICS</button>
-        <button class="hud-btn" data-action="secret"><span>◇</span>SECRET ENDING</button>
-        <button class="hud-btn" data-action="settings"><span>⚙</span>SETTINGS</button>
-      </div>
-    </aside>
-
-    <section class="stage">
-      <div class="grid-floor"></div>
-      <div class="language-chip" id="languageChip">AUTO · SV/EN</div>
-      <div class="core-wrap" aria-label="JARVIS core animation">
-        <div class="ring r1"></div><div class="ring r2"></div><div class="arc"></div><div class="ticks"></div><div class="ring r3"></div><div class="ring r4"></div><div class="orbit"></div>
-        <div class="scanner"></div>
-        <div class="core">
-          <div class="core-copy"><h1>JARVIS</h1><p id="coreState">ONLINE · PASSIVE LISTENING</p></div>
-        </div>
-        <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-      <div class="wake-copy" id="wakeCopy">Always listening for <strong>“Hey Jarvis”</strong> · Lyssnar alltid efter <strong>“Hej Jarvis”</strong></div>
-    </section>
-
-    <aside class="panel right-panel">
-      <div class="panel-title">LIVE TELEMETRY</div>
-      <div class="telemetry">
-        <div class="metric"><label><span>CORE LOAD</span><span id="loadValue">18%</span></label><div class="bar"><i id="loadBar" style="width:18%"></i></div></div>
-        <div class="metric"><label><span>VOICE LINK</span><span id="voiceLink">SYNC</span></label><div class="bar"><i id="voiceBar" style="width:86%"></i></div></div>
-        <div class="metric"><label><span>WAKE ENGINE</span><span id="wakeEngine">AUTO</span></label><div class="bar"><i style="width:100%"></i></div></div>
-        <div class="recognition-box"><b>VOICE BUFFER</b><span id="transcript">Waiting for wake phrase…</span></div>
-        <div class="log" id="eventLog"></div>
-      </div>
-    </aside>
-  </main>
-
-  <footer class="bottom">
-    <div class="bottom-note">MICROPHONE: <span id="micState">REQUESTING ACCESS</span></div>
-    <form class="command" id="commandForm"><input id="commandInput" autocomplete="off" placeholder="Type a command / Skriv ett kommando"><button title="Execute" aria-label="Execute command">➤</button></form>
-    <div class="bottom-note right">VOICE MODE: <span id="voiceMode">BILINGUAL AUTO</span></div>
-  </footer>
-
-  <div class="modal hidden" id="settingsModal">
-    <div class="modal-card">
-      <div class="modal-head">VOICE & SYSTEM SETTINGS <button class="close" data-close="settingsModal">×</button></div>
-      <div class="modal-body settings-grid">
-        <div class="setting"><label for="svVoice">SVENSK RÖST</label><select id="svVoice"></select><button id="testSv" type="button">TESTA SVENSK RÖST</button></div>
-        <div class="setting"><label for="enVoice">ENGLISH VOICE</label><select id="enVoice"></select><button id="testEn" type="button">TEST ENGLISH VOICE</button></div>
-        <div class="setting"><label for="rate">TALHASTIGHET / SPEECH RATE <span id="rateValue">0.95</span></label><input id="rate" type="range" min="0.7" max="1.25" value="0.95" step="0.05"></div>
-        <div class="setting"><label class="toggle"><input id="humor" type="checkbox" checked> DISKRET HUMOR / DRY HUMOR</label><label class="toggle"><input id="autoListen" type="checkbox" checked disabled> AUTOMATIC WAKE LISTENING</label></div>
-        <div class="setting"><label for="memoryInput">LOKALT MINNE / LOCAL NOTE</label><input id="memoryInput" type="text" placeholder="Sparas endast i denna webbläsare"><button id="saveMemory" type="button">SAVE NOTE</button></div>
-        <div class="setting"><label>SPEECH SUPPORT</label><div id="supportInfo">Checking browser capabilities…</div><button id="resetSettings" type="button">RESET SETTINGS</button></div>
-      </div>
-    </div>
+<div id="boot">
+  <div class="boot-card">
+    <div class="micro">Stark Industries educational interface</div>
+    <div class="boot-logo">JARVIS</div>
+    <div class="boot-line"></div>
+    <p>Voice interface, tactical classroom systems and biometric demonstration ready.</p>
+    <button id="enterBtn" class="primary">Enter system</button>
+    <p class="micro">Camera and microphone remain local to this browser session.</p>
   </div>
+</div>
+<div id="app" class="hidden">
+<header class="topbar"><div class="brand">J.A.R.V.I.S.</div><div class="status-row"><span class="status"><i class="dot"></i><b id="systemState">ONLINE</b></span><span class="status">WAKE CHANNEL <b id="wakeState">STANDBY</b></span><span class="status" id="clock">00:00:00</span></div></header>
+<div id="warAlert" class="war-alert hidden">⚠ WAR MODE // DEFENSE PROTOCOL ACTIVE ⚠</div>
+<main class="workspace">
+  <aside class="panel left-panel"><div class="panel-title">System modules</div><div class="module-list">
+    <button data-action="identify">Identify Ebbe <span>CAMERA</span></button>
+    <button data-action="radar">Tactical Radar <span>CLASSROOM</span></button>
+    <button data-action="gesture">Gesture Control <span>MEDIAPIPE</span></button>
+    <button data-action="map">Global Positioning <span>MAP</span></button>
+    <button data-action="classroom">Google Classroom <span>LAUNCH</span></button>
+    <button data-action="presentation">Presentation Mode <span>AUTO</span></button>
+    <button data-action="diagnostics">Diagnostics <span>CHECK</span></button>
+    <button data-action="war">War Mode <span>DEFENSE</span></button>
+    <button data-action="settings">Settings <span>VOICE</span></button>
+  </div><div class="note">Say <b>“Hey Jarvis”</b>, wait for the tone, then give a command. Camera analysis and threat labels are fictional demo effects.</div></aside>
+  <section class="panel core-panel"><div class="core-stage"><div class="grid-plane"></div><div class="core-label"><strong>NEURAL INTERFACE</strong><small id="coreMode">PASSIVE MONITORING</small></div><div class="core"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="ring r4"></span><span class="orbit"></span><span class="core-center"></span></div><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="command-area"><div class="command-row"><input id="command" autocomplete="off" placeholder="Type a command, for example: Identify Ebbe"><button id="sendBtn">Execute</button></div><div id="response" aria-live="polite">Good evening, Ebbe. All systems are ready.</div></div></section>
+  <aside class="panel right-panel"><div class="panel-title">Live telemetry</div><div class="telemetry"><div class="metric"><div class="metric-head"><span>CORE LOAD</span><span>42%</span></div><div class="bar"><i style="width:42%"></i></div></div><div class="metric"><div class="metric-head"><span>VOICE LINK</span><span id="voiceMetric">READY</span></div><div class="bar"><i style="width:74%"></i></div></div><div class="metric"><div class="metric-head"><span>SECURITY</span><span>NOMINAL</span></div><div class="bar"><i style="width:91%"></i></div></div><div class="metric"><div class="metric-head"><span>NETWORK</span><span id="networkMetric">ONLINE</span></div><div class="bar"><i style="width:83%"></i></div></div></div><div class="panel-title">Event log</div><div id="log"></div><div class="quick-grid"><button data-command="identify ebbe">Identify</button><button data-command="scan the room">Scan room</button><button data-command="open classroom">Classroom</button><button data-command="stand down">Stand down</button></div></aside>
+</main><footer class="footer">JARVIS DEMONSTRATION BUILD // BIOMETRICS AND TACTICAL CLASSIFICATIONS ARE SIMULATED</footer>
+</div>
 
-  <div class="modal hidden" id="radarModal">
-    <div class="modal-card"><div class="modal-head">TACTICAL CLASSROOM RADAR // SIMULATION <button class="close" data-close="radarModal">×</button></div><div class="modal-body radar-wrap">
-      <div class="classroom" id="classroom"><div class="whiteboard">WHITEBOARD // SECTOR A</div><div class="door"></div></div>
-      <div class="radar-info"><div>CONTACTS</div><strong id="contactCount">00</strong><div>STUDENTS <b id="studentCount">00</b></div><div class="enemy">POSSIBLE THREATS <b id="threatCount">00</b></div><hr><div id="contactDetail">Awaiting scan…</div><div class="radar-actions"><button class="action" id="runRadar">RUN SCAN</button><button class="action" data-close="radarModal">CLOSE</button></div></div>
-    </div></div>
-  </div>
+<!-- Identify Ebbe -->
+<div id="identifyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="identifyTitle"><div id="identifyCard" class="modal-card"><div class="modal-head"><h2 id="identifyTitle">IDENTITY PROTOCOL // SUBJECT 01</h2><button class="close" data-close="identifyModal">Abort scan</button></div><div class="identify-layout"><div id="faceRig" class="face-rig"><div class="face-ring"></div><div class="tick-ring"></div><div class="camera-disc"><div id="cameraFallback" class="camera-fallback">Awaiting camera permission</div><video id="identifyVideo" playsinline muted></video><canvas id="identifyCanvas"></canvas><div class="scan-grid"></div><div class="scan-line"></div><div class="face-guide"></div><div class="target-corners"><i></i><i></i><i></i><i></i></div><div id="lockBadge" class="lock-badge">ACQUIRING CAMERA</div></div></div><div class="identify-info"><div class="sub">LOCAL CAMERA FEED // CENTERED OPTICAL ARRAY</div><h1>IDENTIFY EBBE</h1><div id="scanStatus" class="scan-status">Initializing biometric optics...</div><div class="scan-progress"><i id="scanBar"></i></div><div class="bio-table"><div class="bio-row"><span>CAMERA FEED</span><span id="bioCamera" class="pending">REQUESTING</span></div><div class="bio-row"><span>FACIAL GEOMETRY</span><span id="bioFace" class="pending">PENDING</span></div><div class="bio-row"><span>VOICE SIGNATURE</span><span id="bioVoice" class="pending">PENDING</span></div><div class="bio-row"><span>IDENTITY</span><span id="bioIdentity" class="pending">UNKNOWN</span></div><div class="bio-row"><span>AUTHORIZATION</span><span id="bioAuth" class="pending">LOCKED</span></div></div><div class="disclaimer">Visual scan and identity match are a fictional presentation effect. The camera image is processed only in this page and is not uploaded.</div></div></div></div></div>
 
-  <div class="modal hidden" id="mapModal">
-    <div class="modal-card"><div class="modal-head">GLOBAL POSITIONING <button class="close" data-close="mapModal">×</button></div><div class="modal-body"><form class="map-search" id="mapForm"><input id="mapQuery" value="Växjö" placeholder="Place, address or landmark / Plats eller adress"><button>LOCATE</button><button type="button" id="myPosition">MY POSITION</button></form><iframe id="mapFrame" title="Interactive map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><p style="font:9px Consolas;color:#6f9dac">Interactive map service requires internet access. Location access is only requested when “My Position” is selected.</p></div></div>
-  </div>
+<!-- Tactical radar -->
+<div id="radarModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>TACTICAL RADAR // CLASSROOM</h2><button class="close" data-close="radarModal">Close</button></div><div class="modal-body"><div class="radar-layout"><div id="classroom" class="classroom"><div class="radar-sweep"></div><div class="whiteboard">WHITEBOARD // NORTH</div><div class="teacher-desk">TEACHER DESK</div><div class="door">DOOR</div></div><div class="radar-side"><div><div class="micro">Contacts</div><div id="contactCount" class="radar-count">0/21</div></div><div><div class="micro">Students verified</div><div id="studentCount" class="radar-count">0/20</div></div><div><div class="micro">Possible enemy</div><div id="threatCount" class="radar-count" style="color:var(--red)">0/1</div></div><p id="contactInfo">Scanning classroom geometry...</p><div class="disclaimer">Fictional classroom simulation. Positions, identities and the “possible enemy” label are not real sensor results.</div></div></div></div></div></div>
 
-  <div class="modal hidden" id="gestureModal">
-    <div class="modal-card"><div class="modal-head">GESTURE CONTROL // CAMERA REQUIRED <button class="close" id="closeGesture">×</button></div><div class="modal-body gesture-grid">
-      <div class="camera-box"><video id="gestureVideo" autoplay playsinline muted></video><canvas id="gestureCanvas"></canvas></div>
-      <div class="gesture-readout"><div>RECOGNIZED GESTURE</div><div class="gesture-name" id="gestureName">OFFLINE</div><div>CONFIDENCE <b id="gestureConfidence">0%</b></div><div>HOLD <b id="gestureHold">0.0s</b></div><button class="action" id="startGesture" style="width:100%;margin-top:10px">START CAMERA</button><div class="gesture-list"><div>✊ Closed fist → War Mode</div><div>✋ Open palm → Wake Jarvis</div><div>✌ Victory → Standby</div><div>☝ Pointing up → Map</div><div>👍 Thumb up → Presentation</div></div><p style="color:#6f9dac">MediaPipe loads from the internet. Gestures are processed locally in the browser.</p></div>
-    </div></div>
-  </div>
+<!-- Gesture -->
+<div id="gestureModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>GESTURE CONTROL // BUILD 2.0</h2><button class="close" data-close="gestureModal">Close</button></div><div class="modal-body"><div class="gesture-view"><div class="video-box"><video id="gestureVideo" playsinline muted></video><canvas id="gestureCanvas"></canvas></div><div><div class="micro">Recognized gesture</div><div id="gestureResult" class="gesture-result">WAITING</div><p id="gestureConfidence">Camera inactive.</p><button id="startGesture">Start camera</button><div class="quick-grid"><button data-gesture="Closed_Fist">✊ Fist</button><button data-gesture="Open_Palm">✋ Palm</button><button data-gesture="Victory">✌ Victory</button><button data-gesture="Pointing_Up">☝ Point</button><button data-gesture="Thumb_Up">👍 Thumb</button></div><div class="disclaimer">MediaPipe loads from Google’s CDN. Rehearsal buttons remain available if the school network blocks the model.</div></div></div></div></div></div>
 
-  <div class="modal hidden" id="identityModal">
-    <div class="modal-card"><div class="modal-head">IDENTITY VERIFICATION // SIMULATION <button class="close" data-close="identityModal">×</button></div><div class="modal-body identity"><div><div class="face-scan"></div><h2 id="identityResult">SCANNING…</h2><p id="identitySub">Comparing simulated voiceprint and biometric markers</p></div></div></div>
-  </div>
+<!-- Map -->
+<div id="mapModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>GLOBAL POSITIONING</h2><button class="close" data-close="mapModal">Close</button></div><div class="modal-body"><div class="map-search"><input id="mapQuery" value="Växjö, Sweden" aria-label="Location"><button id="mapSearchBtn">Locate</button></div><iframe id="mapFrame" class="map-frame" title="Interactive map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><div class="disclaimer">Interactive map supplied by Google Maps. Internet access is required.</div></div></div></div>
 
-  <div class="modal hidden" id="diagnosticsModal">
-    <div class="modal-card"><div class="modal-head">SYSTEM DIAGNOSTICS <button class="close" data-close="diagnosticsModal">×</button></div><div class="modal-body"><div class="diagnostic-grid" id="diagnosticGrid"></div><p id="memoryReadout" style="font:10px Consolas;color:#82b7c3;margin-top:14px"></p></div></div>
-  </div>
+<!-- Diagnostics -->
+<div id="diagnosticsModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>SYSTEM DIAGNOSTICS</h2><button class="close" data-close="diagnosticsModal">Close</button></div><div class="modal-body" id="diagnosticsBody"></div></div></div>
 
-  <div class="presentation hidden" id="presentationOverlay"><div class="presentation-inner"><div class="presentation-kicker">JARVIS AUTOMATED INTRODUCTION</div><h2 id="presentationTitle">INITIALIZING</h2><p id="presentationText">Preparing demonstration sequence…</p><div class="progress"><i id="presentationProgress"></i></div><button class="cancel-presentation" id="cancelPresentation">CANCEL DEMO</button></div></div>
-  <div class="secret hidden" id="secretOverlay"><h2>JARVIS</h2><p>PROOF THAT HOMEWORK CAN HAVE A USER INTERFACE</p></div>
-  <div class="toast" id="toast"></div>
-
+<!-- Settings -->
+<div id="settingsModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>INTERFACE SETTINGS</h2><button class="close" data-close="settingsModal">Close</button></div><div class="modal-body"><div class="settings-grid"><label>Operator name<input id="operatorName" value="Ebbe"></label><label>English voice<select id="voiceSelect"><option value="">System default</option></select></label><label>Speech rate<input id="speechRate" type="range" min="0.7" max="1.3" step="0.05" value="0.95"></label><label>Wake phrase<input value="Hey Jarvis" disabled></label></div><p><button id="testVoice">Test voice</button> <button id="resetSettings">Reset settings</button></p><div class="disclaimer">Preferred voice: Chrome OS US English 5. If unavailable, Jarvis uses the system default English voice.</div></div></div></div>
+<div id="toast" class="toast hidden"></div>
 <script>
-'use strict';
-const $ = (s, root=document) => root.querySelector(s);
-const $$ = (s, root=document) => [...root.querySelectorAll(s)];
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const APP_VERSION = '7.0-bilingual-autowake';
-const safeMemory = Object.create(null);
-const safeStore = {
-  get(key, fallback=null){ try { const value = window.localStorage.getItem(key); return value === null ? fallback : value; } catch (_) { return key in safeMemory ? safeMemory[key] : fallback; } },
-  set(key, value){ try { window.localStorage.setItem(key, String(value)); } catch (_) { safeMemory[key] = String(value); } },
-  remove(key){ try { window.localStorage.removeItem(key); } catch (_) { delete safeMemory[key]; } }
-};
-
-const state = {
-  language:'sv', wakeActive:false, war:false, speaking:false, recognition:null, recognitionRunning:false,
-  recognitionWanted:true, recognitionLang:'sv-SE', langSwitchTimer:null, wakeTimer:null, restartTimer:null,
-  voiceMap:{sv:safeStore.get('jarvis.voice.sv',''),en:safeStore.get('jarvis.voice.en','')},
-  rate:Number(safeStore.get('jarvis.rate','0.95')) || .95, humor:safeStore.get('jarvis.humor','true') !== 'false',
-  presentationRunning:false, presentationCancelled:false, radarTimer:null, gestureStream:null, gestureRecognizer:null,
-  gestureLoop:0, gestureLastVideoTime:-1, gestureCandidate:'', gestureSince:0, gestureLocked:false
-};
-
-const copy = {
-  sv:{
-    ready:'System online. Jag lyssnar efter väckningsfrasen.', awake:'Ja. Vad kan jag göra för dig?',
-    standby:'Passivt lyssningsläge aktiverat.', unknown:'Jag förstod orden, men kommandot saknas i mitt register.',
-    warOn:'War mode aktiverat. Dramatisk belysning ingår. Faktiska missiler gör det inte.', warOff:'War mode avaktiverat. Diplomati återställd.',
-    radar:'Taktisk klassrumsradar startad.', radarDone:'Klassrummet är skannat. Tjugo elever identifierade. En lärare markerad som möjlig fiende. Sannolikt läxrelaterat.',
-    map:'Global positionering öppnad.', classroom:'Självklart. Jag öppnar Google Classroom.',
-    identify:'Identitetskontroll startad.', identityDone:'Identitet bekräftad. Ebbe. Behörighetsnivå sju. Pappersarbetet ligger kvar på nivå oändlig.',
-    diagnostics:'Diagnostik klar. Alla kärnsystem fungerar inom normala, eller åtminstone filmiska, parametrar.',
-    secret:'Ett dolt protokoll har hittats.', settings:'Inställningar öppnade.',
-    handoff:'Introduktionen är klar. Varsågod, Ebbe. Presentationen är din.', gestureReady:'Geststyrningen är online.'
-  },
-  en:{
-    ready:'System online. I am listening for the wake phrase.', awake:'Yes. What can I do for you?',
-    standby:'Passive listening mode activated.', unknown:'I understood the words, but that command is not in my registry.',
-    warOn:'War mode activated. Dramatic lighting is included. Actual missiles are not.', warOff:'War mode deactivated. Diplomacy restored.',
-    radar:'Tactical classroom radar initiated.', radarDone:'Classroom scan complete. Twenty students identified. One teacher marked as a possible enemy. Probably homework-related.',
-    map:'Global positioning opened.', classroom:'Certainly. Opening Google Classroom.',
-    identify:'Identity verification initiated.', identityDone:'Identity confirmed. Ebbe. Authorization level seven. The paperwork remains at level infinity.',
-    diagnostics:'Diagnostics complete. All core systems are operating within normal, or at least cinematic, parameters.',
-    secret:'A hidden protocol has been discovered.', settings:'Settings opened.',
-    handoff:'The introduction is complete. Ebbe, the presentation is yours.', gestureReady:'Gesture control is online.'
-  }
-};
-
-function log(message, type=''){
-  const row=document.createElement('div'); const now=new Date().toLocaleTimeString('sv-SE',{hour12:false});
-  row.className=type; row.innerHTML=`<time>${now}</time>${escapeHtml(message)}`; $('#eventLog').prepend(row);
-  while($('#eventLog').children.length>18) $('#eventLog').lastChild.remove();
-}
-function escapeHtml(v){ return String(v).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
-function toast(message, ms=2600){ const el=$('#toast'); el.textContent=message; el.classList.add('show'); clearTimeout(el._timer); el._timer=setTimeout(()=>el.classList.remove('show'),ms); }
-function setStatus(status, core=status){ $('#systemStatus').textContent=status; $('#coreState').textContent=core; }
-function openModal(id){ $(`#${id}`).classList.remove('hidden'); }
-function closeModal(id){ $(`#${id}`).classList.add('hidden'); }
-function closeAllModals(){ $$('.modal').forEach(m=>m.classList.add('hidden')); stopGesture(); }
-
-function detectLanguage(text){
-  const t=` ${text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')} `;
-  const sv=[' hej ',' oppna ',' visa ',' sok ',' efter ',' starta ',' stang ',' avbryt ',' karta ',' klassrum ',' svenska ',' vad ',' vem ',' hur ',' jag ',' tack ',' diagnostik ',' installningar ',' presentationen ',' lyssna '];
-  const en=[' hello ',' open ',' show ',' find ',' start ',' close ',' cancel ',' map ',' classroom ',' english ',' what ',' who ',' how ',' please ',' diagnostics ',' settings ',' presentation ',' listen '];
-  let s=sv.reduce((n,w)=>n+(t.includes(w)?1:0),/[åäö]/i.test(text)?2:0), e=en.reduce((n,w)=>n+(t.includes(w)?1:0),0);
-  if(/^\s*hej\b/i.test(text)) s+=2; if(/^\s*hey\b/i.test(text)) e+=1;
-  return s>e?'sv':e>s?'en':state.language;
-}
-function normalize(text){ return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim(); }
-function hasWake(text){ const t=normalize(text); return /\b(hey|hej|ok|okay)\s+(jarvis|charvis|javis)\b/.test(t) || /^jarvis\b/.test(t); }
-function stripWake(text){ return text.replace(/\b(hey|hej|ok|okay)\s+(jarvis|charvis|javis)\b[,.!?:-]*/i,'').replace(/^jarvis\b[,.!?:-]*/i,'').trim(); }
-function chooseVoice(lang){
-  const voices=speechSynthesis.getVoices(); const selected=state.voiceMap[lang];
-  return voices.find(v=>v.name===selected) || voices.find(v=>v.lang.toLowerCase().startsWith(lang)) || voices.find(v=>lang==='en'&&/en-GB/i.test(v.lang)) || null;
-}
-function pauseRecognition(){
-  clearTimeout(state.restartTimer); clearTimeout(state.langSwitchTimer);
-  if(state.recognitionRunning && state.recognition){ try{ state.recognition.stop(); }catch(_){} }
-}
-function speak(text, lang=state.language, options={}){
-  if(!('speechSynthesis' in window) || !text) return Promise.resolve();
-  state.language=lang; updateLanguageChip(); pauseRecognition(); state.speaking=true;
-  document.body.classList.add('is-speaking'); setStatus(lang==='sv'?'TALAR':'SPEAKING',lang==='sv'?'VOICE OUTPUT · SVENSKA':'VOICE OUTPUT · ENGLISH');
-  speechSynthesis.cancel();
-  return new Promise(resolve=>{
-    const u=new SpeechSynthesisUtterance(text); u.lang=lang==='sv'?'sv-SE':'en-GB'; u.rate=options.rate||state.rate; u.pitch=options.pitch||.82; const v=chooseVoice(lang); if(v) u.voice=v;
-    const done=()=>{ state.speaking=false; document.body.classList.remove('is-speaking'); setStatus(state.wakeActive?'AWAITING COMMAND':'PASSIVE LISTENING',state.wakeActive?'COMMAND CHANNEL OPEN':'ONLINE · PASSIVE LISTENING'); if(state.recognitionWanted) scheduleRecognition(450); resolve(); };
-    u.onend=done; u.onerror=done; speechSynthesis.speak(u);
-  });
-}
-function updateLanguageChip(){ $('#languageChip').textContent=`AUTO · ${state.language==='sv'?'SVENSKA':'ENGLISH'} · SV/EN`; }
-function wake(lang=state.language, shouldSpeak=true){
-  state.language=lang; state.wakeActive=true; document.body.classList.add('is-awake'); updateLanguageChip();
-  setStatus(lang==='sv'?'KOMMANDOKANAL ÖPPEN':'COMMAND CHANNEL OPEN',lang==='sv'?'LYSSNAR EFTER KOMMANDO':'AWAITING COMMAND');
-  $('#wakeCopy').innerHTML=lang==='sv'?'Säg ditt kommando · återgår automatiskt till väckningsläge':'Say your command · returns automatically to wake mode';
-  clearTimeout(state.wakeTimer); state.wakeTimer=setTimeout(()=>standby(false),14000); log(`Wake phrase accepted (${lang.toUpperCase()})`,'ok');
-  if(shouldSpeak) speak(copy[lang].awake,lang);
-}
-function standby(announce=false){
-  state.wakeActive=false; document.body.classList.remove('is-awake'); clearTimeout(state.wakeTimer);
-  setStatus('PASSIVE LISTENING','ONLINE · PASSIVE LISTENING'); $('#wakeCopy').innerHTML='Always listening for <strong>“Hey Jarvis”</strong> · Lyssnar alltid efter <strong>“Hej Jarvis”</strong>';
-  if(announce) speak(copy[state.language].standby,state.language); else if(state.recognitionWanted&&!state.speaking) scheduleRecognition(250);
-}
-
-function initRecognition(){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){ $('#micState').textContent='NOT SUPPORTED'; $('#wakeEngine').textContent='TEXT ONLY'; $('#supportInfo').textContent='Speech Recognition is unavailable. Use current Chrome or Edge, or use typed commands.'; log('Speech recognition unavailable','hot'); return; }
-  const r=new SR(); state.recognition=r; r.continuous=true; r.interimResults=true; r.maxAlternatives=3;
-  r.onstart=()=>{ state.recognitionRunning=true; document.body.classList.add('is-listening'); $('#micState').textContent='ACTIVE · AUTO'; $('#wakeEngine').textContent='LISTENING'; setStatus(state.wakeActive?'AWAITING COMMAND':'PASSIVE LISTENING',state.wakeActive?'COMMAND CHANNEL OPEN':'ONLINE · PASSIVE LISTENING'); scheduleLanguageSwitch(); };
-  r.onresult=e=>{
-    let interim='',final=''; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) final+=t; else interim+=t; }
-    const heard=(final||interim).trim(); if(heard) $('#transcript').textContent=heard;
-    if(final.trim()) handleSpeech(final.trim());
-  };
-  r.onerror=e=>{
-    state.recognitionRunning=false; document.body.classList.remove('is-listening');
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-      $('#micState').textContent='ALLOW MICROPHONE'; $('#wakeEngine').textContent='PERMISSION';
-      toast('Tillåt mikrofonen i webbläsaren. Klicka sedan en gång på sidan.'); log(`Microphone permission: ${e.error}`,'hot');
-      document.addEventListener('pointerdown',()=>scheduleRecognition(50),{once:true}); return;
-    }
-    if(e.error!=='aborted'&&e.error!=='no-speech') log(`Voice engine: ${e.error}`,'hot');
-  };
-  r.onend=()=>{ state.recognitionRunning=false; document.body.classList.remove('is-listening'); clearTimeout(state.langSwitchTimer); if(state.recognitionWanted&&!state.speaking&&!state.presentationRunning) scheduleRecognition(280); };
-  $('#supportInfo').textContent='Automatic bilingual wake listening is supported. The browser may ask once for microphone permission.';
-  scheduleRecognition(650);
-}
-function scheduleRecognition(delay=250){ clearTimeout(state.restartTimer); state.restartTimer=setTimeout(startRecognition,delay); }
-function startRecognition(){
-  if(!state.recognition||state.recognitionRunning||state.speaking||state.presentationRunning||!state.recognitionWanted) return;
-  state.recognition.lang=state.recognitionLang; try{ state.recognition.start(); }catch(e){ scheduleRecognition(700); }
-}
-function scheduleLanguageSwitch(){
-  clearTimeout(state.langSwitchTimer); if(state.wakeActive) return;
-  state.langSwitchTimer=setTimeout(()=>{
-    if(state.recognitionRunning&&!state.wakeActive&&!state.speaking){ state.recognitionLang=state.recognitionLang==='sv-SE'?'en-US':'sv-SE'; try{state.recognition.stop();}catch(_){} }
-  },9000);
-}
-function handleSpeech(text){
-  log(`Heard: “${text}”`); const language=detectLanguage(text); state.language=language; updateLanguageChip();
-  if(!state.wakeActive){
-    if(!hasWake(text)) return;
-    const command=stripWake(text); wake(command?detectLanguage(command):language,!command);
-    if(command) setTimeout(()=>executeCommand(command,detectLanguage(command),'voice'),120);
-    return;
-  }
-  const command=stripWake(text); if(command) executeCommand(command,detectLanguage(command),'voice');
-}
-
-async function executeCommand(raw, lang=detectLanguage(raw), source='text'){
-  const t=normalize(raw); state.language=lang; updateLanguageChip(); clearTimeout(state.wakeTimer); $('#transcript').textContent=raw; log(`Command (${source}/${lang}): ${raw}`,'ok');
-  if(/(stop|stopp|cancel|avbryt|be quiet|tyst)/.test(t)){ speechSynthesis.cancel(); cancelPresentation(); standby(false); return; }
-  if(/(war mode|battle stations|krigslage|forsvarsprotokoll)/.test(t)){ toggleWar(true,lang); return finishCommand(); }
-  if(/(normal mode|stand down|avsluta war|stang av war)/.test(t)){ toggleWar(false,lang); return finishCommand(); }
-  if(/(radar|scan the (room|classroom)|skanna klassrummet|taktisk)/.test(t)){ openRadar(lang,true); return finishCommand(); }
-  if(/(gesture|geststyrning|hand control|handstyrning)/.test(t)){ openGesture(lang); return finishCommand(); }
-  if(/(presentation|demo mode|demolage|introduktion)/.test(t)){ runPresentation(lang); return; }
-  if(/(google classroom|open classroom|oppna classroom|klassrummet online)/.test(t)){ openClassroom(lang); return finishCommand(); }
-  if(/(global positioning|map|karta|locate|find place|sok plats|visa .* pa kartan)/.test(t)){ const q=extractMapQuery(raw); openMap(lang,q); return finishCommand(); }
-  if(/(identify|identifiera|who am i|vem ar jag|identity)/.test(t)){ runIdentity(lang); return finishCommand(); }
-  if(/(diagnostic|diagnostik|system check|systemkontroll)/.test(t)){ runDiagnostics(lang); return finishCommand(); }
-  if(/(settings|installningar|voice settings|rostinstallningar)/.test(t)){ openModal('settingsModal'); speak(copy[lang].settings,lang); return finishCommand(); }
-  if(/(secret ending|hidden protocol|hemligt slut|dolt protokoll)/.test(t)){ runSecret(lang); return finishCommand(); }
-  if(/(what do you remember|vad minns du)/.test(t)){ const m=safeStore.get('jarvis.memory',''); speak(m?(lang==='sv'?`Jag minns: ${m}`:`I remember: ${m}`):(lang==='sv'?'Mitt lokala minne är tomt.':'My local memory is empty.'),lang); return finishCommand(); }
-  if(/(standby|sleep|sov|vila)/.test(t)){ standby(true); return; }
-  if(/(hello|hej|hi|god morgon|good morning)/.test(t)){ speak(lang==='sv'?'Hej. Alla system är online.':'Hello. All systems are online.',lang); return finishCommand(); }
-  const humorous=state.humor?(lang==='sv'?' Jag har även kontrollerat den dramatiska belysningen.':' I also checked the dramatic lighting.'):'';
-  speak(copy[lang].unknown+humorous,lang); finishCommand();
-}
-function finishCommand(){ setTimeout(()=>standby(false),900); }
-function toggleWar(on=!state.war,lang=state.language,silent=false){
-  state.war=on; document.body.classList.toggle('war',on); $('#warBanner').classList.toggle('hidden',!on); log(on?'WAR MODE ACTIVE':'War mode released',on?'hot':'ok');
-  if(!silent) speak(on?copy[lang].warOn:copy[lang].warOff,lang);
-}
-
-let classroomBuilt=false;
-function buildClassroom(){
-  if(classroomBuilt) return; classroomBuilt=true; const room=$('#classroom');
-  const positions=[]; for(let r=0;r<4;r++) for(let c=0;c<5;c++) positions.push({x:14+c*17.5,y:24+r*17});
-  positions.forEach((p,i)=>{
-    const d=document.createElement('div'); d.className='desk'; d.style.left=`${p.x-2}%`; d.style.top=`${p.y+2}%`; room.appendChild(d);
-    const el=document.createElement('button'); el.className='contact'; el.style.left=`${p.x}%`; el.style.top=`${p.y}%`; el.dataset.n=`S${String(i+1).padStart(2,'0')}`; el.title=`Student ${i+1}`;
-    el.addEventListener('click',()=>$('#contactDetail').innerHTML=`CONTACT S${String(i+1).padStart(2,'0')}<br>ROLE: STUDENT<br>STATUS: CLEARED<br>CONFIDENCE: ${96+(i%4)}%`); room.appendChild(el);
-  });
-  const teacher=document.createElement('button'); teacher.className='contact teacher'; teacher.style.left='49%'; teacher.style.top='13%'; teacher.dataset.n='TEACHER · POSSIBLE ENEMY';
-  teacher.addEventListener('click',()=>$('#contactDetail').innerHTML='CONTACT T01<br>ROLE: TEACHER<br><span class="enemy">STATUS: POSSIBLE ENEMY</span><br>NOTE: FICTIONAL DEMO CLASSIFICATION'); room.appendChild(teacher);
-}
-async function runRadarScan(lang=state.language, announce=true){
-  buildClassroom(); clearInterval(state.radarTimer); const all=$$('.contact',$('#classroom')); all.forEach(x=>x.classList.remove('found')); $('#contactCount').textContent='00'; $('#studentCount').textContent='00'; $('#threatCount').textContent='00'; $('#contactDetail').textContent='Scanning classroom sectors…';
-  if(announce) speak(copy[lang].radar,lang); let i=0;
-  state.radarTimer=setInterval(()=>{
-    if(i>=all.length){ clearInterval(state.radarTimer); $('#contactDetail').innerHTML='SCAN COMPLETE<br>20 STUDENTS CLEARED<br><span class="enemy">1 POSSIBLE THREAT</span>'; if(announce) speak(copy[lang].radarDone,lang); return; }
-    all[i].classList.add('found'); i++; $('#contactCount').textContent=String(i).padStart(2,'0'); $('#studentCount').textContent=String(Math.min(i,20)).padStart(2,'0'); if(i===21) $('#threatCount').textContent='01';
-  },170);
-}
-function openRadar(lang=state.language,scan=true){ openModal('radarModal'); buildClassroom(); if(scan) runRadarScan(lang,true); }
-
-function extractMapQuery(raw){
-  const cleaned=raw.replace(/(hey|hej)?\s*jarvis[,:]?/ig,'').replace(/(show me|locate|find|open map|global positioning|visa|sok efter|sok|karta|pa kartan)/ig,' ').replace(/\s+/g,' ').trim();
-  return cleaned.length>2?cleaned:'Växjö';
-}
-function loadMap(q){ const query=q||$('#mapQuery').value.trim()||'Växjö'; $('#mapQuery').value=query; $('#mapFrame').src=`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`; log(`Map target: ${query}`); }
-function openMap(lang=state.language,q='Växjö',announce=true){ openModal('mapModal'); loadMap(q); if(announce) speak(copy[lang].map,lang); }
-function openClassroom(lang=state.language){
-  speak(copy[lang].classroom,lang); const w=window.open('https://classroom.google.com/','_blank','noopener');
-  if(!w){ toast(lang==='sv'?'Popup blockerad. Klicka här för att öppna Classroom.':'Popup blocked. Click here to open Classroom.',5000); const t=$('#toast'); t.style.pointerEvents='auto'; t.onclick=()=>{ window.open('https://classroom.google.com/','_blank','noopener'); t.style.pointerEvents='none'; }; }
-}
-async function runIdentity(lang=state.language){
-  openModal('identityModal'); $('#identityResult').textContent='SCANNING…'; $('#identitySub').textContent='Comparing simulated voiceprint and biometric markers'; await speak(copy[lang].identify,lang); await sleep(2300);
-  $('#identityResult').textContent='IDENTITY CONFIRMED · EBBE'; $('#identitySub').textContent='AUTHORIZATION: LEVEL 7 // FICTIONAL DEMO'; speak(copy[lang].identityDone,lang);
-}
-function runDiagnostics(lang=state.language,announce=true){
-  const support=[
-    ['CORE INTERFACE','ONLINE'],['WAKE LISTENER',state.recognition?'ONLINE':'TEXT FALLBACK'],['SWEDISH VOICE',chooseVoice('sv')?'AVAILABLE':'SYSTEM DEFAULT'],['ENGLISH VOICE',chooseVoice('en')?'AVAILABLE':'SYSTEM DEFAULT'],['GESTURE ENGINE','ON DEMAND'],['MAP LINK',navigator.onLine?'CONNECTED':'OFFLINE'],['LOCAL STORAGE',safeStore.get('__test__','SAFE')!==null?'SAFE':'SAFE'],['VERSION',APP_VERSION]
-  ];
-  $('#diagnosticGrid').innerHTML=support.map(([a,b])=>`<div class="diag-item"><span>${escapeHtml(a)}</span><b>${escapeHtml(b)}</b></div>`).join('');
-  const memory=safeStore.get('jarvis.memory',''); $('#memoryReadout').textContent=memory?`LOCAL NOTE: ${memory}`:'LOCAL NOTE: [EMPTY]'; openModal('diagnosticsModal'); if(announce) speak(copy[lang].diagnostics,lang);
-}
-async function runSecret(lang=state.language){
-  await speak(copy[lang].secret,lang); $('#secretOverlay').classList.remove('hidden'); await sleep(4800); $('#secretOverlay').classList.add('hidden'); standby(false);
-}
-
-async function runPresentation(lang=state.language){
-  if(state.presentationRunning) return; closeAllModals(); state.presentationRunning=true; state.presentationCancelled=false; pauseRecognition(); $('#presentationOverlay').classList.remove('hidden'); document.body.classList.add('presentation-mode');
-  const title=$('#presentationTitle'), text=$('#presentationText'), progress=$('#presentationProgress');
-  const steps=lang==='sv'?[['SYSTEM ONLINE','Jag är JARVIS. Här följer en automatisk introduktion till några av mina system.'],['TACTICAL RADAR','Simulerad klassrumsradar söker efter kontakter.'],['DEFENSE PROTOCOL','War mode demonstrerar hur hela gränssnittet byter systemläge.'],['GLOBAL POSITIONING','Global positionering kan söka efter platser på en interaktiv karta.'],['VOICE INTERFACE','Jag lyssnar passivt efter “Hey Jarvis” och svarar på svenska eller engelska.'],['HANDOFF','Introduktionssekvensen är klar.']]:[['SYSTEM ONLINE','I am JARVIS. Here is an automated introduction to some of my systems.'],['TACTICAL RADAR','The simulated classroom radar searches for contacts.'],['DEFENSE PROTOCOL','War mode demonstrates a complete interface state change.'],['GLOBAL POSITIONING','Global positioning can search for places on an interactive map.'],['VOICE INTERFACE','I listen passively for “Hey Jarvis” and reply in Swedish or English.'],['HANDOFF','The introduction sequence is complete.']];
-  for(let i=0;i<steps.length;i++){
-    if(state.presentationCancelled) break; title.textContent=steps[i][0]; text.textContent=steps[i][1]; progress.style.width=`${((i+1)/steps.length)*100}%`; log(`Presentation: ${steps[i][0]}`);
-    if(i===0) await speak(steps[i][1],lang,{rate:1});
-    if(i===1){ openModal('radarModal'); runRadarScan(lang,false); await speak(steps[i][1],lang,{rate:1}); await sleep(1200); closeModal('radarModal'); }
-    if(i===2){ toggleWar(true,lang,true); await speak(steps[i][1],lang,{rate:1}); await sleep(700); toggleWar(false,lang,true); }
-    if(i===3){ openMap(lang,'Växjö',false); await speak(steps[i][1],lang,{rate:1}); await sleep(900); closeModal('mapModal'); }
-    if(i===4) await speak(steps[i][1],lang,{rate:1});
-    if(i===5){ await speak(copy[lang].handoff,lang,{rate:.92}); await sleep(800); }
-  }
-  $('#presentationOverlay').classList.add('hidden'); document.body.classList.remove('presentation-mode'); state.presentationRunning=false;
-  if(!state.presentationCancelled) toast(lang==='sv'?'Presentationen är överlämnad till Ebbe.':'The presentation has been handed over to Ebbe.',3500);
-  standby(false);
-}
-function cancelPresentation(){ if(!state.presentationRunning) return; state.presentationCancelled=true; speechSynthesis.cancel(); $('#presentationOverlay').classList.add('hidden'); document.body.classList.remove('presentation-mode'); state.presentationRunning=false; toggleWar(false,state.language,true); closeAllModals(); standby(false); }
-
-async function openGesture(lang=state.language){ openModal('gestureModal'); speak(lang==='sv'?'Gestpanelen är redo. Starta kameran för lokal handigenkänning.':'Gesture panel ready. Start the camera for local hand recognition.',lang); }
-async function startGesture(){
-  const button=$('#startGesture'); button.disabled=true; button.textContent='LOADING MEDIAPIPE…';
-  try{
-    const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
-    const fileset=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-    state.gestureRecognizer=await vision.GestureRecognizer.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.55,minHandPresenceConfidence:.55,minTrackingConfidence:.5});
-    state.gestureStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:540}},audio:false});
-    const video=$('#gestureVideo'); video.srcObject=state.gestureStream; await video.play(); button.textContent='CAMERA ACTIVE'; $('#gestureName').textContent='SHOW A GESTURE'; log('MediaPipe gesture engine online','ok'); speak(copy[state.language].gestureReady,state.language); gestureFrame();
-  }catch(e){ button.disabled=false; button.textContent='RETRY CAMERA'; $('#gestureName').textContent='UNAVAILABLE'; toast('Gesture engine could not start. Check camera permission and internet access.',4500); log(`Gesture error: ${e.message}`,'hot'); }
-}
-function drawHand(landmarks){
-  const canvas=$('#gestureCanvas'),video=$('#gestureVideo'); if(!video.videoWidth) return; canvas.width=video.videoWidth; canvas.height=video.videoHeight; const c=canvas.getContext('2d'); c.clearRect(0,0,canvas.width,canvas.height); if(!landmarks) return;
-  const links=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]]; c.strokeStyle='#54eaff'; c.lineWidth=2; c.shadowBlur=8;c.shadowColor='#54eaff';
-  links.forEach(([a,b])=>{ c.beginPath();c.moveTo(landmarks[a].x*canvas.width,landmarks[a].y*canvas.height);c.lineTo(landmarks[b].x*canvas.width,landmarks[b].y*canvas.height);c.stroke(); }); c.fillStyle='#d9fdff'; landmarks.forEach(p=>{c.beginPath();c.arc(p.x*canvas.width,p.y*canvas.height,3,0,Math.PI*2);c.fill();});
-}
-function gestureFrame(){
-  if(!state.gestureStream||!state.gestureRecognizer) return; const video=$('#gestureVideo'); const now=performance.now();
-  if(video.readyState>=2&&video.currentTime!==state.gestureLastVideoTime){
-    state.gestureLastVideoTime=video.currentTime; let result; try{result=state.gestureRecognizer.recognizeForVideo(video,now);}catch(_){result=null;}
-    const best=result?.gestures?.[0]?.[0]; const name=best?.categoryName||'None'; const score=best?.score||0; drawHand(result?.landmarks?.[0]); updateGesture(name,score,now);
-  }
-  state.gestureLoop=requestAnimationFrame(gestureFrame);
-}
-function updateGesture(name,score,now){
-  const names={Closed_Fist:'✊ CLOSED FIST',Open_Palm:'✋ OPEN PALM',Victory:'✌ VICTORY',Pointing_Up:'☝ POINTING UP',Thumb_Up:'👍 THUMB UP',None:'NO GESTURE'};
-  $('#gestureName').textContent=names[name]||name.toUpperCase(); $('#gestureConfidence').textContent=`${Math.round(score*100)}%`;
-  if(name==='None'||score<.62){ state.gestureCandidate='';state.gestureSince=0;state.gestureLocked=false;$('#gestureHold').textContent='0.0s';return; }
-  if(name!==state.gestureCandidate){state.gestureCandidate=name;state.gestureSince=now;state.gestureLocked=false;}
-  const held=(now-state.gestureSince)/1000; $('#gestureHold').textContent=`${held.toFixed(1)}s`;
-  if(held>=.65&&!state.gestureLocked){state.gestureLocked=true;triggerGesture(name);}
-}
-function triggerGesture(name){
-  log(`Gesture: ${name}`,'ok'); if(name==='Closed_Fist') toggleWar(true,state.language); if(name==='Open_Palm') wake(state.language,true); if(name==='Victory') standby(true); if(name==='Pointing_Up'){closeModal('gestureModal');openMap(state.language,'Växjö');} if(name==='Thumb_Up'){closeModal('gestureModal');runPresentation(state.language);}
-}
-function stopGesture(){ cancelAnimationFrame(state.gestureLoop); if(state.gestureStream){state.gestureStream.getTracks().forEach(t=>t.stop());state.gestureStream=null;} const v=$('#gestureVideo'); if(v) v.srcObject=null; $('#gestureName').textContent='OFFLINE'; const b=$('#startGesture'); if(b){b.disabled=false;b.textContent='START CAMERA';} }
-
-function populateVoices(){
-  if(!('speechSynthesis' in window)) return; const voices=speechSynthesis.getVoices();
-  const fill=(sel,lang)=>{ const list=voices.filter(v=>v.lang.toLowerCase().startsWith(lang)); sel.innerHTML='<option value="">System default</option>'+list.map(v=>`<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)} · ${escapeHtml(v.lang)}${v.localService?' · local':''}</option>`).join(''); sel.value=state.voiceMap[lang]; };
-  fill($('#svVoice'),'sv'); fill($('#enVoice'),'en');
-}
-function loadSettings(){ $('#rate').value=state.rate; $('#rateValue').textContent=state.rate.toFixed(2); $('#humor').checked=state.humor; $('#memoryInput').value=safeStore.get('jarvis.memory',''); populateVoices(); }
-function bindEvents(){
-  $$('[data-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.action;if(a==='war')toggleWar();if(a==='radar')openRadar(state.language,true);if(a==='gesture')openGesture();if(a==='map')openMap();if(a==='identify')runIdentity();if(a==='presentation')runPresentation();if(a==='classroom')openClassroom();if(a==='diagnostics')runDiagnostics();if(a==='secret')runSecret();if(a==='settings'){loadSettings();openModal('settingsModal');}}));
-  $$('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
-  $$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m){if(m.id==='gestureModal')stopGesture();m.classList.add('hidden');}}));
-  $('#commandForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#commandInput').value.trim();if(v){$('#commandInput').value='';executeCommand(v,detectLanguage(v),'text');}});
-  $('#runRadar').addEventListener('click',()=>runRadarScan(state.language,true));
-  $('#mapForm').addEventListener('submit',e=>{e.preventDefault();loadMap();});
-  $('#myPosition').addEventListener('click',()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>loadMap(`${p.coords.latitude},${p.coords.longitude}`),()=>toast('Location permission was not granted.')):toast('Geolocation is unavailable.'));
-  $('#startGesture').addEventListener('click',startGesture); $('#closeGesture').addEventListener('click',()=>{stopGesture();closeModal('gestureModal');});
-  $('#cancelPresentation').addEventListener('click',cancelPresentation);
-  $('#svVoice').addEventListener('change',e=>{state.voiceMap.sv=e.target.value;safeStore.set('jarvis.voice.sv',e.target.value);});
-  $('#enVoice').addEventListener('change',e=>{state.voiceMap.en=e.target.value;safeStore.set('jarvis.voice.en',e.target.value);});
-  $('#rate').addEventListener('input',e=>{$('#rateValue').textContent=Number(e.target.value).toFixed(2);}); $('#rate').addEventListener('change',e=>{state.rate=Number(e.target.value);safeStore.set('jarvis.rate',state.rate);});
-  $('#humor').addEventListener('change',e=>{state.humor=e.target.checked;safeStore.set('jarvis.humor',state.humor);});
-  $('#testSv').addEventListener('click',()=>speak('Svensk röst är vald. Alla system fungerar normalt.', 'sv')); $('#testEn').addEventListener('click',()=>speak('English voice selected. All systems are operating normally.', 'en'));
-  $('#saveMemory').addEventListener('click',()=>{safeStore.set('jarvis.memory',$('#memoryInput').value.trim());toast('Local note saved.');});
-  $('#resetSettings').addEventListener('click',()=>{['jarvis.voice.sv','jarvis.voice.en','jarvis.rate','jarvis.humor'].forEach(k=>safeStore.remove(k));state.voiceMap={sv:'',en:''};state.rate=.95;state.humor=true;loadSettings();toast('Settings reset.');});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){cancelPresentation();closeAllModals();}});
-}
-function updateClock(){ const d=new Date(); $('#clock').textContent=d.toLocaleTimeString('sv-SE',{hour12:false}); $('#date').textContent=d.toLocaleDateString('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit'}); }
-function animateTelemetry(){ const n=12+Math.floor(Math.random()*20);$('#loadValue').textContent=`${n}%`;$('#loadBar').style.width=`${n}%`;$('#voiceBar').style.width=`${state.recognitionRunning?82+Math.random()*16:35}%`; }
-async function boot(){
-  bindEvents(); loadSettings(); buildClassroom(); updateClock();setInterval(updateClock,1000);setInterval(animateTelemetry,2200); if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=populateVoices;
-  setStatus('INITIALIZING','BOOT SEQUENCE · 01'); log(`JARVIS ${APP_VERSION} booting`); await sleep(450);setStatus('LOADING VOICE CORE','BOOT SEQUENCE · 02');await sleep(450);setStatus('CALIBRATING HUD','BOOT SEQUENCE · 03');await sleep(450);
-  setStatus('PASSIVE LISTENING','ONLINE · PASSIVE LISTENING');log('Core interface online','ok');initRecognition();await sleep(300);log('Bilingual voice routing online','ok');
-  // Browsers may require one permission prompt, but no in-app start button is required.
-  if(safeStore.get('jarvis.firstBoot','yes')==='yes'){safeStore.set('jarvis.firstBoot','no');toast('Jarvis lyssnar automatiskt efter “Hey Jarvis”. Tillåt mikrofonen om Chrome frågar.',5000);}
-}
-boot();
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const mem={};
+const store={get(k,f=""){try{const v=window.localStorage.getItem(k);return v===null?f:v}catch{return k in mem?mem[k]:f}},set(k,v){try{window.localStorage.setItem(k,String(v))}catch{mem[k]=String(v)}},del(k){try{window.localStorage.removeItem(k)}catch{delete mem[k]}}};
+const state={entered:false,war:false,recognition:null,recognizing:false,commandWindow:false,identifyStream:null,identifyTimer:null,identifyAnimation:null,faceDetector:null,gestureStream:null,gestureRecognizer:null,gestureRunning:false,voices:[],selectedVoice:null,presentationTimers:[]};
+function log(message){const row=document.createElement("div");const t=document.createElement("time");t.textContent=new Date().toLocaleTimeString([], {hour12:false});row.append(t,document.createTextNode(message));$("#log").prepend(row)}
+function toast(message,ms=3500){const el=$("#toast");el.textContent=message;el.classList.remove("hidden");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.add("hidden"),ms)}
+function show(id){$("#"+id).classList.remove("hidden")}
+function hide(id){$("#"+id).classList.add("hidden")}
+function respond(text,sayIt=true){$("#response").textContent=text;log(text);if(sayIt)speak(text)}
+function preferredVoice(){const selected=$("#voiceSelect")?.value||store.get("jarvis_voice","");return state.voices.find(v=>v.name===selected)||state.voices.find(v=>/Chrome OS US English 5/i.test(v.name))||state.voices.find(v=>/^en-US/i.test(v.lang))||state.voices.find(v=>/^en/i.test(v.lang))||null}
+function loadVoices(){state.voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)||/English/i.test(v.name));const sel=$("#voiceSelect");if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">System default</option>';state.voices.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=`${v.name} (${v.lang})`;sel.append(o)});const saved=store.get("jarvis_voice","");const target=state.voices.find(v=>v.name===saved)?.name||state.voices.find(v=>/Chrome OS US English 5/i.test(v.name))?.name||old||"";sel.value=target;state.selectedVoice=preferredVoice()}
+function speak(text){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=Number(store.get("jarvis_rate","0.95"));u.pitch=.88;const v=preferredVoice();if(v)u.voice=v;u.onstart=()=>{$("#coreMode").textContent="VOICE OUTPUT"};u.onend=()=>{$("#coreMode").textContent=state.commandWindow?"COMMAND CHANNEL OPEN":"PASSIVE MONITORING"};speechSynthesis.speak(u)}
+function chirp(){try{const ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(520,ac.currentTime);o.frequency.exponentialRampToValueAtTime(850,ac.currentTime+.12);g.gain.setValueAtTime(.001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.1,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.17);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.18)}catch{}}
+function startClock(){setInterval(()=>$("#clock").textContent=new Date().toLocaleTimeString([], {hour12:false}),500)}
+function enterSystem(){state.entered=true;hide("boot");$("#app").classList.remove("hidden");log("System interface initialized");loadVoices();setTimeout(startRecognition,600);speak("Good evening, Ebbe. All systems are ready.")}
+function setupRecognition(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("#wakeState").textContent="UNAVAILABLE";return null}const r=new SR();r.continuous=true;r.interimResults=true;r.lang="en-US";r.onstart=()=>{state.recognizing=true;$("#wakeState").textContent=state.commandWindow?"LISTENING":"ARMED";$("#voiceMetric").textContent="ACTIVE"};r.onend=()=>{state.recognizing=false;$("#voiceMetric").textContent="READY";if(state.entered)setTimeout(startRecognition,700)};r.onerror=e=>{if(e.error!=="no-speech")log(`Voice channel: ${e.error}`)};r.onresult=e=>{let final="",interim="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.trim();if(e.results[i].isFinal)final+=(final?" ":"")+t;else interim=t}const heard=(final||interim).toLowerCase();if(!state.commandWindow&&/\bhey\s+jarvis\b/.test(heard)){state.commandWindow=true;chirp();$("#wakeState").textContent="LISTENING";$("#coreMode").textContent="COMMAND CHANNEL OPEN";toast("Command channel open",2200);return}if(state.commandWindow&&final){state.commandWindow=false;$("#wakeState").textContent="ARMED";handleCommand(final.replace(/hey\s+jarvis/ig,"").trim())}};return r}
+function startRecognition(){if(!state.recognition)state.recognition=setupRecognition();if(state.recognition&&!state.recognizing){try{state.recognition.start()}catch{}}}
+function openModal(id){show(id);log(`${id.replace("Modal","")} module opened`)}
+function closeModal(id){hide(id);if(id==="identifyModal")stopIdentifyCamera();if(id==="gestureModal")stopGesture()}
+async function startIdentify(){openModal("identifyModal");resetIdentifyUI();await startIdentifyCamera();runIdentifySequence()}
+function resetIdentifyUI(){clearInterval(state.identifyTimer);cancelAnimationFrame(state.identifyAnimation);$("#faceRig").classList.remove("verified");$("#scanBar").style.width="0%";$("#scanStatus").textContent="Initializing biometric optics...";$("#lockBadge").textContent="ACQUIRING CAMERA";[["bioCamera","REQUESTING"],["bioFace","PENDING"],["bioVoice","PENDING"],["bioIdentity","UNKNOWN"],["bioAuth","LOCKED"]].forEach(([id,t])=>{const e=$("#"+id);e.textContent=t;e.className="pending"});const c=$("#identifyCanvas");c.getContext("2d").clearRect(0,0,c.width,c.height)}
+async function startIdentifyCamera(){const video=$("#identifyVideo"),fallback=$("#cameraFallback");try{if(state.gestureStream)stopGesture();state.identifyStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=state.identifyStream;await video.play();fallback.classList.add("hidden");$("#bioCamera").textContent="LIVE // CENTERED";$("#bioCamera").className="pass";$("#lockBadge").textContent="FACE WINDOW ACTIVE";if("FaceDetector" in window){try{state.faceDetector=new FaceDetector({fastMode:true,maxDetectedFaces:1})}catch{state.faceDetector=null}}drawFaceOverlay();return true}catch(err){fallback.textContent="Camera unavailable. Allow camera access in Chrome, then run Identify Ebbe again.";fallback.classList.remove("hidden");$("#bioCamera").textContent="PERMISSION REQUIRED";$("#bioCamera").style.color="var(--amber)";$("#lockBadge").textContent="DEMO OPTICS";log(`Identify camera unavailable: ${err.name||err.message}`);return false}}
+function drawFaceOverlay(){const video=$("#identifyVideo"),canvas=$("#identifyCanvas"),ctx=canvas.getContext("2d");let last=0;async function frame(ts){if(!state.identifyStream)return;const rect=canvas.getBoundingClientRect();const dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(rect.width*dpr)||canvas.height!==Math.round(rect.height*dpr)){canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);if(state.faceDetector&&video.readyState>=2&&ts-last>330){last=ts;try{const faces=await state.faceDetector.detect(video);if(faces[0]){const b=faces[0].boundingBox;const sx=rect.width/video.videoWidth,sy=rect.height/video.videoHeight;const scale=Math.max(sx,sy),cropX=(video.videoWidth*scale-rect.width)/2,cropY=(video.videoHeight*scale-rect.height)/2;const x=rect.width-(b.x*scale-cropX)-b.width*scale,y=b.y*scale-cropY,w=b.width*scale,h=b.height*scale;ctx.strokeStyle="rgba(77,255,154,.95)";ctx.lineWidth=2;ctx.setLineDash([8,5]);ctx.strokeRect(x,y,w,h);ctx.setLineDash([]);ctx.fillStyle="rgba(77,255,154,.9)";ctx.font="10px monospace";ctx.fillText("FACE LOCK",Math.max(8,x),Math.max(12,y-6));$("#lockBadge").textContent="FACE LOCKED"}}catch{state.faceDetector=null}}state.identifyAnimation=requestAnimationFrame(frame)}state.identifyAnimation=requestAnimationFrame(frame)}
+function runIdentifySequence(){const start=performance.now(),duration=7000;const phases=[{p:5,text:"Calibrating centered optical array..."},{p:18,text:"Live subject acquired. Hold position."},{p:36,text:"Mapping facial geometry...",id:"bioFace",value:"128 NODES TRACKED"},{p:57,text:"Cross-referencing operator profile..."},{p:72,text:"Voice signature synchronized.",id:"bioVoice",value:"MATCH // 99.4%"},{p:88,text:"Identity match confirmed.",id:"bioIdentity",value:"EBBE"},{p:100,text:"Identity verified. Welcome back, Ebbe.",id:"bioAuth",value:"LEVEL 7 // GRANTED"}];let idx=0;state.identifyTimer=setInterval(()=>{const p=Math.min(100,Math.round((performance.now()-start)/duration*100));$("#scanBar").style.width=p+"%";while(idx<phases.length&&p>=phases[idx].p){const ph=phases[idx++];$("#scanStatus").textContent=ph.text;if(ph.id){const e=$("#"+ph.id);e.textContent=ph.value;e.className="pass"}}if(p>=100){clearInterval(state.identifyTimer);captureIdentifyFrame();$("#faceRig").classList.add("verified");$("#lockBadge").textContent="IDENTITY VERIFIED";log("Ebbe identity protocol completed");setTimeout(()=>speak("Identity confirmed. Welcome back, Ebbe. Authorization level seven granted."),250)}},120)}
+function captureIdentifyFrame(){const video=$("#identifyVideo"),canvas=$("#identifyCanvas");if(video.readyState>=2){const ctx=canvas.getContext("2d"),r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.save();ctx.translate(r.width,0);ctx.scale(-1,1);const s=Math.max(r.width/video.videoWidth,r.height/video.videoHeight),w=video.videoWidth*s,h=video.videoHeight*s;ctx.drawImage(video,(r.width-w)/2,(r.height-h)/2,w,h);ctx.restore();ctx.fillStyle="rgba(0,32,38,.18)";ctx.fillRect(0,0,r.width,r.height)}stopIdentifyTracksOnly()}
+function stopIdentifyTracksOnly(){state.identifyStream?.getTracks().forEach(t=>t.stop());state.identifyStream=null;$("#identifyVideo").srcObject=null}
+function stopIdentifyCamera(){clearInterval(state.identifyTimer);cancelAnimationFrame(state.identifyAnimation);stopIdentifyTracksOnly()}
+function buildRadar(){const room=$("#classroom");room.querySelectorAll(".contact").forEach(e=>e.remove());const spots=[];for(let r=0;r<5;r++)for(let c=0;c<4;c++)spots.push({x:18+c*21,y:35+r*13,n:`STUDENT ${String(r*4+c+1).padStart(2,"0")}`});spots.push({x:50,y:23,n:"TEACHER // POSSIBLE ENEMY",teacher:true});spots.forEach((s,i)=>{const b=document.createElement("button");b.className="contact"+(s.teacher?" teacher":"");b.style.left=s.x+"%";b.style.top=s.y+"%";b.dataset.n=s.n;b.title=s.n;b.onclick=()=>$("#contactInfo").textContent=s.teacher?"Teacher station. Red classification: POSSIBLE ENEMY. Operator review required.":`${s.n}. Identity verified. Classroom status: authorized.`;room.append(b);setTimeout(()=>{b.classList.add("visible");$("#contactCount").textContent=`${i+1}/21`;$("#studentCount").textContent=`${Math.min(i+1,20)}/20`;if(i===20){$("#threatCount").textContent="1/1";$("#contactInfo").textContent="Scan complete. Twenty students identified. One teacher marked red as a possible enemy.";speak("Classroom scan complete. Twenty students identified. One teacher marked red as a possible enemy. Operator review required.")}},300+i*140)})}
+function startRadar(){openModal("radarModal");$("#contactCount").textContent="0/21";$("#studentCount").textContent="0/20";$("#threatCount").textContent="0/1";buildRadar()}
+function mapSearch(){const q=$("#mapQuery").value.trim()||"Växjö, Sweden";$("#mapFrame").src=`https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`;log(`Global positioning query: ${q}`)}
+function openMap(query){openModal("mapModal");if(query)$("#mapQuery").value=query;mapSearch();speak("Global positioning online.")}
+function openClassroom(){const w=window.open("https://classroom.google.com/","_blank");if(w)w.opener=null;respond("Certainly, Ebbe. Opening Google Classroom.");if(!w)toast("Popup blocked. Allow popups, then run Open Classroom again.",6000)}
+function setWar(on){state.war=on;document.body.classList.toggle("war",on);$("#warAlert").classList.toggle("hidden",!on);$("#systemState").textContent=on?"DEFENSE":"ONLINE";respond(on?"War Mode activated. Defense protocol online.":"War Mode disengaged. Returning to normal operations.");log(on?"Defense protocol activated":"Defense protocol disengaged")}
+function diagnostics(){openModal("diagnosticsModal");const storagePersistent=(()=>{try{localStorage.setItem("_jtest","1");localStorage.removeItem("_jtest");return true}catch{return false}})();const rows=[["VOICE SYNTHESIS","speechSynthesis" in window],["SPEECH RECOGNITION",!!(window.SpeechRecognition||window.webkitSpeechRecognition)],["CAMERA API",!!navigator.mediaDevices?.getUserMedia],["NETWORK",navigator.onLine],["PERSISTENT STORAGE",storagePersistent],["FACE DETECTOR",("FaceDetector" in window)]];$("#diagnosticsBody").innerHTML=rows.map(([n,ok])=>`<div class="bio-row"><span>${n}</span><span class="${ok?"pass":"pending"}">${ok?"ONLINE":"LIMITED"}</span></div>`).join("")+`<div class="disclaimer">A LIMITED result does not stop the demo. Camera and microphone require permission on the published HTTPS page.</div>`;speak("Diagnostics complete. Core systems are operational.")}
+async function startGesture(){if(state.gestureRunning)return;try{if(state.identifyStream)stopIdentifyCamera();state.gestureStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:960}},audio:false});const v=$("#gestureVideo");v.srcObject=state.gestureStream;await v.play();state.gestureRunning=true;$("#gestureConfidence").textContent="Loading gesture recognizer...";await loadGestureRecognizer();gestureLoop()}catch(e){$("#gestureConfidence").textContent="Camera unavailable. Use rehearsal buttons.";log(`Gesture camera unavailable: ${e.name||e.message}`)}}
+async function loadGestureRecognizer(){try{const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/+esm");const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm");state.gestureRecognizer=await vision.GestureRecognizer.createFromOptions(fileset,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task",delegate:"GPU"},runningMode:"VIDEO",numHands:1,minHandDetectionConfidence:.55,minTrackingConfidence:.55});$("#gestureConfidence").textContent="Recognizer online. Hold a gesture for one second."}catch(e){state.gestureRecognizer=null;$("#gestureConfidence").textContent="Model blocked or unavailable. Use rehearsal buttons.";log("Gesture model unavailable")}}
+let lastGestureAt=0,lastGesture="",gestureSince=0;
+function gestureLoop(){if(!state.gestureRunning)return;const v=$("#gestureVideo"),c=$("#gestureCanvas"),ctx=c.getContext("2d");const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;ctx.clearRect(0,0,c.width,c.height);if(state.gestureRecognizer&&v.readyState>=2){try{const res=state.gestureRecognizer.recognizeForVideo(v,performance.now());const g=res.gestures?.[0]?.[0];if(g&&g.categoryName!=="None"){const name=g.categoryName;$("#gestureResult").textContent=name.replaceAll("_"," ").toUpperCase();$("#gestureConfidence").textContent=`Confidence ${Math.round(g.score*100)}%`;if(name!==lastGesture){lastGesture=name;gestureSince=performance.now()}if(performance.now()-gestureSince>700&&performance.now()-lastGestureAt>1800){lastGestureAt=performance.now();executeGesture(name)}}else{lastGesture="";$("#gestureResult").textContent="SEARCHING"}}catch{}}requestAnimationFrame(gestureLoop)}
+function executeGesture(name){log(`Gesture recognized: ${name}`);if(name==="Closed_Fist"){closeModal("gestureModal");setWar(true)}else if(name==="Open_Palm")respond("I am listening, Ebbe.");else if(name==="Victory"){closeModal("gestureModal");setWar(false)}else if(name==="Pointing_Up"){closeModal("gestureModal");openMap()}else if(name==="Thumb_Up"){closeModal("gestureModal");presentation()}}
+function stopGesture(){state.gestureRunning=false;state.gestureStream?.getTracks().forEach(t=>t.stop());state.gestureStream=null;$("#gestureVideo").srcObject=null}
+function settings(){openModal("settingsModal");$("#operatorName").value=store.get("jarvis_operator","Ebbe");$("#speechRate").value=store.get("jarvis_rate","0.95");loadVoices()}
+function presentation(){state.presentationTimers.forEach(clearTimeout);state.presentationTimers=[];respond("Presentation mode initialized. I am Jarvis, a voice and visual interface designed for Ebbe's classroom demonstration.");const steps=[[6000,()=>startRadar()],[15000,()=>{hide("radarModal");respond("The tactical radar maps a simulated classroom and classifies twenty student contacts.")}],[22000,()=>setWar(true)],[28000,()=>setWar(false)],[34000,()=>openMap("Växjö, Sweden")],[41000,()=>{hide("mapModal");respond("My camera systems also support gesture control and a centered identity scan.")}],[48000,()=>respond("Introduction complete. Ebbe, the presentation is yours.")]];steps.forEach(([t,f])=>state.presentationTimers.push(setTimeout(f,t)))}
+function secretEnding(){document.body.style.transition="filter 1.2s";document.body.style.filter="brightness(0)";speak("Shutting down all systems. Good night, Ebbe.");setTimeout(()=>{document.body.style.filter="brightness(1)";toast("JARVIS CORE // STILL ACTIVE",7000);log("Secret core restart completed")},5000)}
+function remember(text){store.set("jarvis_memory",text);respond(`Understood. I will remember that ${text}.`)}
+function handleCommand(raw){const text=(raw||"").trim(),q=text.toLowerCase();if(!q){respond("I did not receive a command.");return}$("#command").value="";log(`Command: ${text}`);if(/identify( ebbe| me)?|who am i/.test(q))startIdentify();else if(/scan (the )?room|tactical radar|classroom scan/.test(q))startRadar();else if(/gesture/.test(q)){openModal("gestureModal");startGesture()}else if(/global positioning|show me |locate |find .*map|open map/.test(q)){const place=text.replace(/.*?(show me|locate|find|global positioning|open map)\s*/i,"").trim();openMap(place||undefined)}else if(/open (google )?classroom|launch (google )?classroom/.test(q))openClassroom();else if(/war mode|defense protocol/.test(q))setWar(true);else if(/stand down|normal mode|disengage/.test(q))setWar(false);else if(/presentation/.test(q))presentation();else if(/diagnostic/.test(q))diagnostics();else if(/settings|voice settings/.test(q))settings();else if(/^remember that /i.test(text))remember(text.replace(/^remember that /i,""));else if(/what do you remember/.test(q))respond(store.get("jarvis_memory","I do not have a stored note yet."));else if(/shut down|secret ending/.test(q))secretEnding();else if(/time/.test(q))respond(`The time is ${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}.`);else if(/hello|good (morning|afternoon|evening)/.test(q))respond("Good evening, Ebbe. How may I assist?");else if(/open google/.test(q)){window.open("https://www.google.com/","_blank","noopener");respond("Opening Google.")}else if(/open youtube/.test(q)){window.open("https://www.youtube.com/","_blank","noopener");respond("Opening YouTube.")}else respond("That command is not connected to a local module yet. Try Identify Ebbe, Scan the room, Global Positioning, or Open Classroom.")}
+function action(name){({identify:startIdentify,radar:startRadar,gesture:()=>{openModal("gestureModal");startGesture()},map:()=>openMap(),classroom:openClassroom,presentation,diagnostics,war:()=>setWar(!state.war),settings}[name]||(()=>{}))()}
+$("#enterBtn").onclick=enterSystem;$("#sendBtn").onclick=()=>handleCommand($("#command").value);$("#command").addEventListener("keydown",e=>{if(e.key==="Enter")handleCommand(e.target.value)});$$('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action));$$('[data-command]').forEach(b=>b.onclick=()=>handleCommand(b.dataset.command));$$('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));$("#mapSearchBtn").onclick=mapSearch;$("#mapQuery").addEventListener("keydown",e=>{if(e.key==="Enter")mapSearch()});$("#startGesture").onclick=startGesture;$$('[data-gesture]').forEach(b=>b.onclick=()=>executeGesture(b.dataset.gesture));$("#testVoice").onclick=()=>speak("Voice interface online. Good evening, Ebbe.");$("#voiceSelect").onchange=e=>store.set("jarvis_voice",e.target.value);$("#speechRate").oninput=e=>store.set("jarvis_rate",e.target.value);$("#operatorName").onchange=e=>store.set("jarvis_operator",e.target.value);$("#resetSettings").onclick=()=>{store.del("jarvis_voice");store.set("jarvis_rate","0.95");store.set("jarvis_operator","Ebbe");loadVoices();$("#speechRate").value=.95;$("#operatorName").value="Ebbe";toast("Settings reset")};window.addEventListener("online",()=>$("#networkMetric").textContent="ONLINE");window.addEventListener("offline",()=>$("#networkMetric").textContent="OFFLINE");window.addEventListener("beforeunload",()=>{stopIdentifyCamera();stopGesture()});if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}startClock();
 </script>
 </body>
 </html>
