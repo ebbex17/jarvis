@@ -336,8 +336,8 @@
 
   async function getVisionLibrary(){
     if(window.__jarvisVision) return window.__jarvisVision;
-    const lib=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/+esm');
-    const resolver=await lib.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm');
+    const lib=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs');
+    const resolver=await lib.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm');
     window.__jarvisVision={lib,resolver}; return window.__jarvisVision;
   }
   async function initVision(mode){
