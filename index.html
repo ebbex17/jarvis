@@ -47,11 +47,11 @@
     .command-label{font:10px Consolas;color:var(--cyan);letter-spacing:.14em}.command-input{height:39px;width:100%;min-width:0;color:#e8fbff;background:rgba(0,8,20,.84);border:1px solid rgba(83,233,255,.35);padding:0 13px;outline:none;caret-color:var(--cyan);font:13px Consolas}.command-input:focus{border-color:var(--cyan);box-shadow:0 0 12px rgba(83,233,255,.17)}.command-input::placeholder{color:#4d7686}.command-btn{height:39px;border:1px solid var(--cyan);background:rgba(0,132,176,.16);padding:0 18px;cursor:pointer;color:var(--cyan);font:700 10px Consolas;letter-spacing:.12em}.command-btn:hover,.command-btn:focus-visible{background:var(--cyan);color:#00121d;box-shadow:0 0 16px var(--cyan);outline:none}.mic-btn{width:40px;padding:0;font-size:16px}.mic-btn.active{background:var(--cyan);color:#00121d;box-shadow:0 0 15px var(--cyan)}
     .modal{position:fixed;inset:0;z-index:20;background:rgba(0,5,13,.82);backdrop-filter:blur(6px);display:none;place-items:center;padding:24px}.modal.open{display:grid}.module-window{width:min(940px,94vw);height:min(680px,88vh);display:grid;grid-template-rows:54px minmax(0,1fr);background:linear-gradient(145deg,rgba(5,29,56,.97),rgba(1,9,22,.98));border:1px solid var(--cyan);box-shadow:0 0 42px rgba(83,233,255,.2),inset 0 0 38px rgba(83,233,255,.04);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}.module-head{display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);font:700 12px Consolas;letter-spacing:.18em;color:var(--cyan)}.close-btn{width:32px;height:32px;border:1px solid var(--line);background:transparent;cursor:pointer;color:var(--cyan)}.close-btn:hover{border-color:var(--red);color:var(--red)}.module-content{padding:18px;min-height:0;overflow:auto}
     .hud-card{border:1px solid rgba(83,233,255,.23);background:rgba(0,14,30,.68);padding:14px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}.hud-card h3{margin:0 0 12px;color:var(--cyan);font:11px Consolas;letter-spacing:.13em}.btn-row{display:flex;gap:9px;flex-wrap:wrap}.action{border:1px solid var(--cyan);background:rgba(0,144,190,.1);color:var(--cyan);padding:9px 13px;cursor:pointer;font:10px Consolas;letter-spacing:.08em}.action:hover{background:var(--cyan);color:#00131c}.readout{font:11px/1.6 Consolas;color:#8fc4d4}.readout b{color:#e2fbff}.status-ok{color:var(--green)}.status-warn{color:var(--amber)}
-    .radar-layout{height:470px;position:relative;border:1px solid var(--line);background:linear-gradient(rgba(83,233,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(83,233,255,.04) 1px,transparent 1px),#031326;background-size:24px 24px;overflow:hidden}.whiteboard{position:absolute;top:18px;left:18%;right:18%;height:32px;border:2px solid #5ecde3;text-align:center;padding-top:7px;font:9px Consolas;color:#75b9c8}.teacher{position:absolute;top:75px;left:calc(50% - 24px)}.desk{position:absolute;width:46px;height:30px;border:1px solid #477c91;background:rgba(9,49,71,.72);display:grid;place-items:center;font:8px Consolas;color:#56879a}.desk.detected{border-color:var(--green);color:var(--green);box-shadow:0 0 10px rgba(77,255,184,.28)}.door{position:absolute;right:12px;bottom:15px;width:38px;height:72px;border:2px solid #5a8899;text-align:center;padding-top:28px;font:8px Consolas}.scan-line{position:absolute;left:0;right:0;height:2px;background:var(--cyan);box-shadow:0 0 14px var(--cyan);animation:scanClass 5s linear infinite}@keyframes scanClass{0%{top:0}100%{top:100%}}
+    .radar-layout{height:470px;position:relative;display:grid;place-items:center;border:1px solid var(--line);background:radial-gradient(circle at center,rgba(20,83,103,.16),transparent 58%),linear-gradient(rgba(83,233,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(83,233,255,.035) 1px,transparent 1px),#031326;background-size:auto,24px 24px,24px 24px;overflow:hidden}.radar-scope{position:relative;width:min(410px,84%);aspect-ratio:1;border:1px solid rgba(83,233,255,.82);border-radius:50%;overflow:hidden;background:repeating-radial-gradient(circle at center,transparent 0 19.5%,rgba(83,233,255,.19) 20%,transparent 20.7%),linear-gradient(90deg,transparent calc(50% - .5px),rgba(83,233,255,.24) 50%,transparent calc(50% + .5px)),linear-gradient(transparent calc(50% - .5px),rgba(83,233,255,.24) 50%,transparent calc(50% + .5px)),rgba(0,20,35,.86);box-shadow:0 0 25px rgba(83,233,255,.18),inset 0 0 26px rgba(83,233,255,.1)}.radar-scope::before,.radar-scope::after{content:"";position:absolute;z-index:1;pointer-events:none}.radar-scope::before{inset:7%;border:1px dashed rgba(83,233,255,.15);border-radius:50%}.radar-scope::after{left:50%;top:50%;width:7px;height:7px;border:1px solid var(--cyan);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 13px var(--cyan)}.radar-sweep{position:absolute;z-index:2;left:50%;top:50%;width:50%;height:50%;transform-origin:0 0;background:conic-gradient(from 268deg,rgba(83,233,255,.5),rgba(83,233,255,.12) 24deg,transparent 55deg);animation:radarSweep 4.4s linear infinite}.radar-contact{position:absolute;z-index:3;width:7px;height:7px;border-radius:50%;background:#31586a;transform:translate(-50%,-50%);opacity:.28;transition:opacity .24s,background .24s,box-shadow .24s,transform .24s}.radar-contact::after{content:attr(data-label);position:absolute;left:10px;top:-3px;color:transparent;white-space:nowrap;font:7px Consolas;letter-spacing:.08em}.radar-contact.detected{opacity:1;background:var(--green);box-shadow:0 0 10px var(--green);transform:translate(-50%,-50%) scale(1.2)}.radar-contact.detected::after{color:rgba(133,255,207,.74)}.radar-contact.teacher.detected{width:10px;height:10px;background:var(--red);box-shadow:0 0 14px var(--red);animation:threatPulse 1s infinite}.radar-contact.teacher.detected::after{color:var(--red);font-weight:700}.radar-center-label{position:absolute;z-index:4;left:50%;top:52%;transform:translate(-50%,12px);color:var(--cyan);font:7px Consolas;letter-spacing:.15em}.radar-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:12px}.radar-summary .action{border-color:var(--red);color:var(--red)}.radar-summary .action:hover{background:var(--red);color:#160008}@keyframes radarSweep{to{transform:rotate(360deg)}}@keyframes threatPulse{50%{transform:translate(-50%,-50%) scale(1.65)}}
     .camera-grid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;height:100%}.camera-stage{position:relative;min-height:410px;background:#000;border:1px solid var(--line);overflow:hidden}.camera-stage video,.camera-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.camera-stage canvas{z-index:2}.camera-side{display:grid;gap:12px;align-content:start}.hold-bar{height:8px;background:rgba(83,233,255,.12);border:1px solid rgba(83,233,255,.18)}.hold-bar i{display:block;height:100%;width:0;background:var(--green);box-shadow:0 0 8px var(--green);transition:width .1s}
-    .location-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;height:100%}.map-wrap{position:relative;min-height:470px;border:1px solid var(--line);background:#061427;overflow:hidden}.map{height:100%;min-height:470px;filter:none}.map-reticle{position:absolute;z-index:500;pointer-events:none;inset:calc(50% - 25px) auto auto calc(50% - 25px);width:50px;height:50px;border:1px solid var(--cyan);border-radius:50%;box-shadow:0 0 14px var(--cyan)}.map-reticle::before,.map-reticle::after{content:"";position:absolute;background:var(--cyan)}.map-reticle::before{left:24px;top:-12px;width:1px;height:72px}.map-reticle::after{top:24px;left:-12px;width:72px;height:1px}.location-side{display:grid;gap:12px;align-content:start}.coords{font:18px Consolas;color:var(--cyan);line-height:1.5;word-break:break-all}
+    .location-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;height:100%}.map-wrap{position:relative;min-height:470px;border:1px solid var(--line);background:#061427;overflow:hidden}.map{height:100%;min-height:470px;filter:saturate(.72) hue-rotate(145deg) brightness(.72) contrast(1.15)}.map-reticle{position:absolute;z-index:500;pointer-events:none;inset:calc(50% - 25px) auto auto calc(50% - 25px);width:50px;height:50px;border:1px solid var(--cyan);border-radius:50%;box-shadow:0 0 14px var(--cyan)}.map-reticle::before,.map-reticle::after{content:"";position:absolute;background:var(--cyan)}.map-reticle::before{left:24px;top:-12px;width:1px;height:72px}.map-reticle::after{top:24px;left:-12px;width:72px;height:1px}.location-side{display:grid;gap:12px;align-content:start}.coords{font:18px Consolas;color:var(--cyan);line-height:1.5;word-break:break-all}
     .diag-grid,.memory-grid,.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.diag-item{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(83,233,255,.1);font:10px Consolas}.memory-list{max-height:360px;overflow:auto;font:10px/1.7 Consolas;color:#89b7c6}.settings-grid label{display:grid;gap:7px;font:10px Consolas;color:#78a7b8}.settings-grid select,.settings-grid input{background:#020c1b;color:var(--text);border:1px solid var(--line);padding:9px}.shutdown{position:fixed;inset:0;z-index:100;background:#000;display:none;place-items:center;text-align:center;font-family:Consolas,monospace}.shutdown.open{display:grid}.shutdown-core{width:10px;height:10px;border-radius:50%;background:#4b000d;box-shadow:0 0 20px #ff002b;animation:evil 1.9s infinite}.shutdown-text{color:#7d0c22;letter-spacing:.25em;margin-top:28px;font-size:13px}@keyframes evil{50%{transform:scale(2.4);background:#ff1744;box-shadow:0 0 60px #ff1744}}
-    .leaflet-control-attribution{font-size:8px!important;background:rgba(0,9,19,.72)!important;color:#7ea7b4!important}.leaflet-control-attribution a{color:#7eeaff!important}.leaflet-tile{filter:none}
+    .leaflet-control-attribution{font-size:8px!important;background:rgba(0,9,19,.72)!important;color:#7ea7b4!important}.leaflet-control-attribution a{color:#7eeaff!important}.leaflet-tile{filter:grayscale(1) invert(.9) hue-rotate(155deg) brightness(.55)}
     @media(max-width:1000px){main{grid-template-columns:230px minmax(320px,1fr)}.right-panel{display:none}.core-zone{width:min(60vh,520px)}}
     @media(max-width:720px){html,body{overflow:auto}.app{min-height:100%;height:auto;grid-template-rows:54px auto auto}main{grid-template-columns:1fr;min-height:900px}.modules{max-height:310px}.core-panel{min-height:500px}.command-deck{position:sticky;bottom:0;grid-template-columns:1fr auto auto;z-index:8}.command-label{display:none}.camera-grid,.location-layout{grid-template-columns:1fr}.camera-side,.location-side{grid-template-columns:repeat(2,1fr)}.diag-grid,.memory-grid,.settings-grid{grid-template-columns:1fr}.modal{padding:8px}.module-window{height:94vh}.map{min-height:420px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
@@ -131,9 +131,8 @@
   const CLASSROOM_URL = 'https://classroom.google.com/';
   const appState = {
     currentModule: null, recognition: null, recognitionWanted: false, recognitionRunning: false,
-    wakeUntil: 0, speaking: false, mediaStream: null, visionLoop: 0, visionTask: null,
-    leafletMap: null, locationMarker: null, locationQuery: 'Växjö', voices: [], commandBusy: false,
-    lastVoiceText: '', lastVoiceAt: 0, speechToken: 0, recognitionRestartTimer: 0, recognitionRetryDelay: 500,
+    wakeUntil: 0, speaking: false, mediaStream: null, visionLoop: 0, visionTask: null, radarTimer: null,
+    leafletMap: null, locationMarker: null, voices: [], commandBusy: false,
     settings: { voiceName: 'Chrome OS US English 5', rate: 0.96, pitch: 0.92, volume: 1 }
   };
 
@@ -175,11 +174,9 @@
   function speak(text, options={}){
     return new Promise(resolve => {
       if(!('speechSynthesis' in window) || !text){ resolve(); return; }
-      const speechToken=++appState.speechToken;
-      appState.speaking = true;
-      clearTimeout(appState.recognitionRestartTimer); appState.recognitionRestartTimer=0;
       if(appState.recognitionRunning){ try{ appState.recognition?.abort(); }catch(_){} }
       speechSynthesis.cancel();
+      appState.speaking = true;
       setCoreState('VOICE OUTPUT ACTIVE','speaking');
       const utterance = new SpeechSynthesisUtterance(text);
       const voice = preferredVoice(); if(voice) utterance.voice = voice;
@@ -187,7 +184,7 @@
       utterance.rate = Number(appState.settings.rate) || .96;
       utterance.pitch = Number(appState.settings.pitch) || .92;
       utterance.volume = Number(appState.settings.volume) || 1;
-      const done = () => { if(speechToken!==appState.speechToken){ resolve(); return; } appState.speaking=false; setCoreState('AWAITING COMMAND'); resolve(); if(appState.recognitionWanted) scheduleRecognitionRestart(650); };
+      const done = () => { appState.speaking=false; setCoreState('AWAITING COMMAND'); resolve(); if(appState.recognitionWanted) setTimeout(startRecognition,400); };
       utterance.onend = done; utterance.onerror = done;
       speechSynthesis.speak(utterance);
     });
@@ -207,9 +204,10 @@
     if(!command) return;
     appState.commandBusy = true;
     log(`${source === 'voice' ? 'Voice' : 'Text'} command: ${command}`);
-    const lower = command.toLocaleLowerCase('en').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    const lower = command.toLocaleLowerCase('en');
     try{
-      if(hasAny(lower,['google classroom','google clasroom','open classroom','launch classroom'])){ openClassroom(); return; }
+      if(hasAny(lower,['google classroom','google clasroom','classroom'])){ openClassroom(); return; }
+      if(hasAny(lower,['global positioning','location','position','show me växjö','show me vaxjo','where am i','gps'])){ openModule('location'); await speak('Opening global positioning.'); return; }
       if(hasAny(lower,['tactical radar','scan classroom','classroom scan','radar'])){ openModule('radar'); await speak('Tactical radar online. Scanning the classroom.'); return; }
       if(hasAny(lower,['identify ebbe','identify me','face scan'])){ openModule('identify'); await speak('Identity scanner online.'); return; }
       if(hasAny(lower,['gesture control','hand control','hand tracking'])){ openModule('gesture'); await speak('Gesture control online.'); return; }
@@ -220,9 +218,6 @@
       if(hasAny(lower,['local memory','memory log','show memory'])){ openModule('memory'); await speak('Opening local memory.'); return; }
       if(hasAny(lower,['settings','voice settings'])){ openModule('settings'); await speak('Opening settings.'); return; }
       if(hasAny(lower,['shut down','shutdown','power down'])){ beginShutdown(); return; }
-      const mapMatch=command.match(/^(?:show me|locate|find(?: on (?:the )?map)?)\s+(.+?)\s*[?.!]*$/i);
-      if(mapMatch){ const place=mapMatch[1].trim(); openLocationForQuery(place); await speak(`Showing ${place} in global positioning.`); return; }
-      if(hasAny(lower,['global positioning','open location','location module','where am i','gps'])){ openModule('location'); await speak('Opening global positioning.'); return; }
       await askGemini(command);
     } finally { appState.commandBusy=false; }
   }
@@ -233,19 +228,11 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 25000);
     try{
-      let response;
-      for(let attempt=0;attempt<2;attempt++){
-        try{
-          response=await fetch(GEMINI_PROXY,{method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({prompt}),signal:controller.signal});
-          if(response.ok || ![429,502,503,504].includes(response.status) || attempt===1) break;
-        }catch(error){ if(attempt===1 || error.name==='AbortError') throw error; }
-        await new Promise(resolve=>setTimeout(resolve,700));
-      }
+      const response = await fetch(GEMINI_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:controller.signal});
       const raw = await response.text();
-      let data={}; try{ data=JSON.parse(raw); }catch(_){ throw new Error(`The AI service returned an unreadable response (HTTP ${response.status}).`); }
-      if(!response.ok) throw new Error(data.details || data.error || `AI service error ${response.status}`);
-      const directParts=data.candidates?.[0]?.content?.parts?.filter(part=>part.text).map(part=>part.text).join('');
-      const answer = String(data.answer || data.response || data.text || directParts || '').trim();
+      let data={}; try{ data=JSON.parse(raw); }catch(_){ throw new Error('The AI service returned an unreadable response.'); }
+      if(!response.ok) throw new Error(data.error || `AI service error ${response.status}`);
+      const answer = String(data.answer || data.response || data.text || '').trim();
       if(!answer) throw new Error('Gemini returned an empty response.');
       log(`Gemini: ${answer}`,'success');
       await speak(answer);
@@ -258,72 +245,43 @@
 
   function openClassroom(){
     const tab = window.open(CLASSROOM_URL,'_blank','noopener');
-    if(tab){ log('Google Classroom opened.','success'); speak('Opening Google Classroom.'); return; }
-    stopVision(); appState.currentModule='classroom';
-    $$('.module-btn').forEach(b=>b.classList.toggle('active',b.dataset.module==='classroom'));
-    $('#moduleTitle').textContent=moduleNames.classroom;
-    $('#moduleContent').innerHTML=`<div class="hud-card" style="max-width:650px;margin:80px auto;text-align:center"><h3>GOOGLE CLASSROOM READY</h3><p class="readout">The browser blocked the automatic new tab. Use the secure launch button to continue.</p><button class="action" id="launchClassroom">OPEN GOOGLE CLASSROOM</button></div>`;
-    $('#moduleModal').classList.add('open');
-    $('#launchClassroom').onclick=()=>window.open(CLASSROOM_URL,'_blank','noopener');
-    log('Google Classroom module opened. Automatic new tab was blocked.','error');
-    speak('Google Classroom is ready. Please use the launch button.');
+    log(tab ? 'Google Classroom opened.' : 'Popup blocked. Use the module button to try again.', tab?'success':'error');
+    speak(tab ? 'Opening Google Classroom.' : 'Your browser blocked the new window. Please use the Google Classroom module button.');
   }
 
-  function openLocationForQuery(place){
-    appState.locationQuery=String(place || 'Växjö').trim() || 'Växjö';
-    if(appState.currentModule==='location' && $('#moduleModal').classList.contains('open')) locatePlace(appState.locationQuery);
-    else openModule('location');
-  }
-
-  function scheduleRecognitionRestart(delay=500){
-    clearTimeout(appState.recognitionRestartTimer); appState.recognitionRestartTimer=0;
-    if(!appState.recognitionWanted || appState.speaking) return;
-    appState.recognitionRestartTimer=setTimeout(()=>{ appState.recognitionRestartTimer=0; startRecognition(); },delay);
-  }
   function initRecognition(){
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if(!SpeechRecognition){ $('#voiceStatus').textContent='UNAVAILABLE'; log('Speech recognition is unavailable in this browser.','error'); return; }
     const rec = new SpeechRecognition();
     rec.lang='en-US'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
-    rec.onstart=()=>{ appState.recognitionRunning=true; appState.recognitionRetryDelay=500; if(appState.speaking){ try{rec.abort();}catch(_){} return; } $('#voiceStatus').textContent='LISTENING'; $('#microphoneButton').classList.add('active'); setCoreState('LISTENING','listening'); };
-    rec.onend=()=>{ appState.recognitionRunning=false; $('#microphoneButton').classList.remove('active'); if(!appState.speaking) setCoreState('AWAITING COMMAND'); if(appState.recognitionWanted && !appState.speaking) scheduleRecognitionRestart(appState.recognitionRetryDelay); };
-    rec.onerror=event=>{
-      if(['not-allowed','service-not-allowed'].includes(event.error)){ appState.recognitionWanted=false; clearTimeout(appState.recognitionRestartTimer); $('#voiceStatus').textContent='BLOCKED'; log(`Voice recognition: ${event.error}`,'error'); return; }
-      if(event.error==='network'){ appState.recognitionRetryDelay=1500; $('#voiceStatus').textContent='RECONNECTING'; log('Voice recognition network interrupted. Reconnecting…','error'); return; }
-      if(!['no-speech','aborted'].includes(event.error)) log(`Voice recognition: ${event.error}`,'error');
-    };
+    rec.onstart=()=>{ appState.recognitionRunning=true; $('#voiceStatus').textContent='LISTENING'; $('#microphoneButton').classList.add('active'); setCoreState('LISTENING','listening'); };
+    rec.onend=()=>{ appState.recognitionRunning=false; $('#microphoneButton').classList.remove('active'); if(!appState.speaking) setCoreState('AWAITING COMMAND'); if(appState.recognitionWanted && !appState.speaking) setTimeout(startRecognition,500); };
+    rec.onerror=event=>{ if(!['no-speech','aborted'].includes(event.error)) log(`Voice recognition: ${event.error}`,'error'); if(['not-allowed','service-not-allowed'].includes(event.error)){ appState.recognitionWanted=false; $('#voiceStatus').textContent='BLOCKED'; } };
     rec.onresult=event=>{
-      if(appState.speaking){ try{rec.abort();}catch(_){} return; }
       let finalText=''; let interim='';
       for(let i=event.resultIndex;i<event.results.length;i++){ const t=event.results[i][0].transcript; if(event.results[i].isFinal) finalText+=t; else interim+=t; }
       if(interim) $('#stateLabel').textContent=interim.slice(0,48).toUpperCase();
       if(!finalText.trim()) return;
-      const heard=finalText.trim();
-      if(heard.toLocaleLowerCase()===appState.lastVoiceText && Date.now()-appState.lastVoiceAt<1500) return;
-      appState.lastVoiceText=heard.toLocaleLowerCase(); appState.lastVoiceAt=Date.now(); log(`Heard: ${heard}`);
+      const heard=finalText.trim(); log(`Heard: ${heard}`);
       const wakeMatch=heard.match(/\b(?:hey\s+)?jarvis\b/i);
-      if(wakeMatch){
-        const after=heard.slice(wakeMatch.index+wakeMatch[0].length).replace(/^[\s,.:;-]+/,'').trim();
-        if(after){ appState.wakeUntil=0; routeCommand(after,'voice'); }
-        else{ appState.wakeUntil=Date.now()+12000; speak('Yes, Ebbe?'); }
-      }else if(Date.now()<appState.wakeUntil){ appState.wakeUntil=0; routeCommand(heard,'voice'); }
+      if(wakeMatch){ const after=heard.slice(wakeMatch.index+wakeMatch[0].length).replace(/^[\s,.:;-]+/,'').trim(); appState.wakeUntil=Date.now()+12000; if(after) routeCommand(after,'voice'); else speak('Yes, Ebbe?'); }
+      else if(Date.now()<appState.wakeUntil){ appState.wakeUntil=0; routeCommand(heard,'voice'); }
     };
     appState.recognition=rec;
   }
   function startRecognition(){
-    if(!appState.recognition || appState.recognitionRunning || appState.speaking || !appState.recognitionWanted) return;
-    clearTimeout(appState.recognitionRestartTimer); appState.recognitionRestartTimer=0;
-    try{ appState.recognition.start(); }catch(_){ scheduleRecognitionRestart(750); }
+    if(!appState.recognition || appState.recognitionRunning || appState.speaking) return;
+    try{ appState.recognition.start(); }catch(_){}
   }
   function toggleRecognition(){
     appState.recognitionWanted=!appState.recognitionWanted;
     if(appState.recognitionWanted){ startRecognition(); log('Voice interface armed.','success'); }
-    else{ clearTimeout(appState.recognitionRestartTimer); appState.recognitionRestartTimer=0; try{appState.recognition?.stop();}catch(_){} $('#voiceStatus').textContent='STANDBY'; log('Voice interface on standby.'); }
+    else{ try{appState.recognition?.stop();}catch(_){} $('#voiceStatus').textContent='STANDBY'; log('Voice interface on standby.'); }
   }
 
   const moduleNames={radar:'TACTICAL RADAR // CLASSROOM SCAN',identify:'IDENTIFY EBBE // FACIAL ANALYSIS',gesture:'GESTURE CONTROL // HAND TRACKING',location:'GLOBAL POSITIONING // LIVE GEOLOCATION',classroom:'GOOGLE CLASSROOM // SECURE LAUNCH',presentation:'PRESENTATION MODE',war:'WAR MODE',diagnostics:'SYSTEM DIAGNOSTICS',memory:'LOCAL MEMORY',settings:'VOICE & SYSTEM SETTINGS',shutdown:'SHUT DOWN'};
   function openModule(name){
-    stopVision(); appState.currentModule=name;
+    stopVision(); stopRadar(); appState.currentModule=name;
     $$('.module-btn').forEach(b=>b.classList.toggle('active',b.dataset.module===name));
     if(name==='classroom'){ openClassroom(); return; }
     if(name==='war'){ activateWarMode(!document.body.classList.contains('war')); return; }
@@ -336,17 +294,17 @@
     log(`${moduleNames[name] || name} opened.`);
   }
   function closeModule(){
-    stopVision(); $('#moduleModal').classList.remove('open');
+    stopVision(); stopRadar(); $('#moduleModal').classList.remove('open');
     $$('.module-btn').forEach(b=>b.classList.remove('active'));
     if(appState.leafletMap){ appState.leafletMap.remove(); appState.leafletMap=null; appState.locationMarker=null; }
     appState.currentModule=null;
   }
 
   function moduleMarkup(name){
-    if(name==='radar') return `<div class="radar-layout" id="radarLayout"><div class="whiteboard">WHITEBOARD // FRONT OF CLASSROOM</div><div class="desk teacher" data-contact="teacher">TEACHER</div><div class="door">DOOR</div><div class="scan-line"></div></div><div class="hud-card" style="margin-top:12px"><div class="readout" id="radarReadout">CONTACTS: <b>0 / 21</b> &nbsp;|&nbsp; STATUS: SCANNING</div></div>`;
+    if(name==='radar') return `<div class="radar-layout"><div class="radar-scope" id="radarScope"><div class="radar-sweep"></div><div class="radar-center-label">JARVIS // ORIGIN</div></div></div><div class="hud-card radar-summary"><div class="readout" id="radarReadout">RADIAL SCAN: <b>0 / 21 CONTACTS</b><br>STATUS: <b>SCANNING FROM CENTRAL ORIGIN</b></div><button class="action" id="shutdownRadar">SHUT DOWN RADAR</button></div>`;
     if(name==='identify') return cameraMarkup('FACE');
     if(name==='gesture') return cameraMarkup('HAND');
-    if(name==='location') return `<div class="location-layout"><div class="map-wrap"><div id="positionMap" class="map"></div><div class="map-reticle"></div></div><div class="location-side"><div class="hud-card"><h3>MAP SEARCH</h3><input class="command-input" id="locationSearch" type="text" value="${escapeHtml(appState.locationQuery)}" maxlength="120" aria-label="Search map"><div class="btn-row" style="margin-top:9px"><button class="action" id="locatePlace">LOCATE</button></div></div><div class="hud-card"><h3>POSITION FIX</h3><div class="coords" id="coords">SEARCHING…</div></div><div class="hud-card"><h3>TELEMETRY</h3><div class="readout" id="locationData">Loading map location.</div></div><div class="btn-row"><button class="action" id="retryLocation">MY POSITION</button><button class="action" id="centerLocation">CENTER MAP</button></div><div class="hud-card"><div class="readout">Place search does not require location permission. MY POSITION is optional.</div></div></div></div>`;
+    if(name==='location') return `<div class="location-layout"><div class="map-wrap"><div id="positionMap" class="map"></div><div class="map-reticle"></div></div><div class="location-side"><div class="hud-card"><h3>POSITION FIX</h3><div class="coords" id="coords">SEARCHING…</div></div><div class="hud-card"><h3>TELEMETRY</h3><div class="readout" id="locationData">Requesting high-accuracy browser geolocation.</div></div><div class="btn-row"><button class="action" id="retryLocation">ACQUIRE LOCATION</button><button class="action" id="centerLocation">CENTER MAP</button></div><div class="hud-card"><div class="readout">Global Positioning uses the device location service. HTTPS and browser permission are required.</div></div></div></div>`;
     if(name==='presentation') return `<div class="hud-card" style="max-width:650px;margin:80px auto;text-align:center"><h3>PRESENTATION MODE READY</h3><p class="readout">Jarvis will introduce himself briefly and then hand the presentation to Ebbe.</p><button class="action" id="startPresentation">BEGIN INTRODUCTION</button></div>`;
     if(name==='diagnostics') return `<div class="diag-grid" id="diagnosticsGrid"></div><div class="btn-row" style="margin-top:14px"><button class="action" id="runDiagnostics">RUN DIAGNOSTICS</button></div>`;
     if(name==='memory') return `<div class="memory-grid"><div class="hud-card"><h3>ACTIVITY MEMORY</h3><div class="memory-list" id="memoryList"></div></div><div class="hud-card"><h3>STORAGE CONTROL</h3><div class="readout">Recent commands and system events are stored locally on this device only.</div><div class="btn-row" style="margin-top:14px"><button class="action" id="clearMemory">CLEAR MEMORY</button></div></div></div>`;
@@ -370,17 +328,35 @@
   }
 
   function initRadar(){
-    const layout=$('#radarLayout');
-    const positions=[]; for(let r=0;r<4;r++) for(let c=0;c<5;c++) positions.push({left:12+c*18,top:38+r*13});
-    positions.forEach((p,i)=>{ const d=document.createElement('div'); d.className='desk'; d.style.left=`${p.left}%`; d.style.top=`${p.top}%`; d.textContent=`S${String(i+1).padStart(2,'0')}`; d.dataset.contact='student'; layout.appendChild(d); });
-    let count=0; const items=$$('[data-contact]',layout);
-    const timer=setInterval(()=>{ if(appState.currentModule!=='radar'){clearInterval(timer);return;} if(count<items.length){items[count].classList.add('detected');count++;$('#radarReadout').innerHTML=`CONTACTS: <b>${count} / 21</b> &nbsp;|&nbsp; STATUS: ${count===21?'CLASSROOM SECURE':'SCANNING'}`;} else clearInterval(timer); },180);
+    const scope=$('#radarScope'),readout=$('#radarReadout');
+    const contacts=[
+      [39,17],[58,14],[71,22],[82,35],[87,54],[78,68],[66,82],[49,88],[33,82],[19,70],
+      [13,54],[18,37],[29,25],[46,29],[62,31],[70,45],[64,61],[50,70],[36,62],[31,45]
+    ];
+    contacts.forEach((position,index)=>{ const dot=document.createElement('div'); dot.className='radar-contact student'; dot.style.left=`${position[0]}%`; dot.style.top=`${position[1]}%`; dot.dataset.label=`STUDENT ${String(index+1).padStart(2,'0')}`; scope.appendChild(dot); });
+    const teacher=document.createElement('div'); teacher.className='radar-contact teacher'; teacher.style.left='54%'; teacher.style.top='42%'; teacher.dataset.label='TEACHER // POTENTIAL THREAT'; scope.appendChild(teacher);
+    const items=$$('.radar-contact',scope); let count=0;
+    appState.radarTimer=setInterval(()=>{
+      if(appState.currentModule!=='radar'){ stopRadar(); return; }
+      if(count<items.length){
+        items[count].classList.add('detected'); count++;
+        if(count<items.length) readout.innerHTML=`RADIAL SCAN: <b>${count} / 21 CONTACTS</b><br>STATUS: <b>SCANNING FROM CENTRAL ORIGIN</b>`;
+        else{
+          stopRadar();
+          readout.innerHTML='SCAN COMPLETE: <b class="status-ok">20 STUDENTS</b> + <b>1 TEACHER</b><br>THREAT ASSESSMENT: <b class="status-warn">TEACHER // POTENTIAL THREAT</b><br>RADAR REMAINS ACTIVE // MANUAL SHUTDOWN REQUIRED';
+          log('Tactical Radar: 20 students and 1 teacher detected. Teacher marked as a potential threat.','error');
+          speak('Scan complete. Twenty students and one teacher detected. Teacher classified as a potential threat. Manual shutdown required.');
+        }
+      }
+    },210);
+    $('#shutdownRadar').onclick=()=>{ log('Tactical Radar shut down manually.','success'); closeModule(); };
   }
+  function stopRadar(){ if(appState.radarTimer){ clearInterval(appState.radarTimer); appState.radarTimer=null; } }
 
   async function getVisionLibrary(){
     if(window.__jarvisVision) return window.__jarvisVision;
-    const lib=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs');
-    const resolver=await lib.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm');
+    const lib=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/+esm');
+    const resolver=await lib.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm');
     window.__jarvisVision={lib,resolver}; return window.__jarvisVision;
   }
   async function initVision(mode){
@@ -391,7 +367,7 @@
       appState.mediaStream=stream; const video=$('#visionVideo'); video.srcObject=stream; await video.play();
       status.textContent='CAMERA ONLINE // LOADING TRACKER';
       const {lib,resolver}=await getVisionLibrary();
-      if(mode==='gesture') appState.visionTask=await lib.GestureRecognizer.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/gesture_recognizer.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});
+      if(mode==='gesture') appState.visionTask=await lib.GestureRecognizer.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});
       else appState.visionTask=await lib.FaceLandmarker.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:false});
       status.textContent='TRACKER ONLINE // LIVE ANALYSIS';
       runVisionLoop(mode,video,$('#visionCanvas'));
@@ -408,7 +384,7 @@
     const stride=mode==='gesture'?1:6; for(let i=0;i<points.length;i+=stride){ const p=points[i];ctx.beginPath();ctx.arc(p.x*w,p.y*h,mode==='gesture'?3.2:1.8,0,Math.PI*2);ctx.fill(); }
   }
   function runVisionLoop(mode,video,canvas){
-    let lastVideoTime=-1,gestureStart=0,lastGesture='';
+    let lastVideoTime=-1,gestureStart=0,lastGesture='',faceIdentified=false;
     const frame=()=>{
       if(!appState.visionTask || !appState.mediaStream || appState.currentModule!==(mode==='face'?'identify':'gesture')) return;
       if(video.readyState>=2 && video.currentTime!==lastVideoTime){
@@ -416,7 +392,7 @@
         try{
           const result=mode==='gesture'?appState.visionTask.recognizeForVideo(video,performance.now()):appState.visionTask.detectForVideo(video,performance.now());
           const points=mode==='gesture'?result.landmarks?.[0]:result.faceLandmarks?.[0];
-          if(points){ drawPoints(ctx,points,w,h,mode); if(mode==='face'){ $('#facePoints').textContent=String(points.length);$('#identityState').textContent='EBBE IDENTIFIED'; } }
+           if(points){ drawPoints(ctx,points,w,h,mode); if(mode==='face'){ $('#facePoints').textContent=String(points.length);$('#identityState').textContent='POSITIVE IDENTIFICATION // EBBE'; if(!faceIdentified){ faceIdentified=true; log('Positive identification: Ebbe.','success'); speak('Positive identification. Welcome Ebbe.'); } } }
           else ctx.clearRect(0,0,w,h);
           if(mode==='gesture'){
             const category=result.gestures?.[0]?.[0]; const name=category?.categoryName || 'No gesture'; const confidence=category?.score || 0;
@@ -442,57 +418,27 @@
       const defaultCenter=[56.8777,14.8091];
       if(window.L){
         appState.leafletMap=L.map('positionMap',{zoomControl:true,attributionControl:true}).setView(defaultCenter,13);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(appState.leafletMap);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(appState.leafletMap);
         setTimeout(()=>appState.leafletMap?.invalidateSize(),100);
-      }else $('#positionMap').innerHTML='<div class="readout" style="padding:20px">Map library unavailable. Place coordinates remain available.</div>';
-      locatePlace(appState.locationQuery || 'Växjö');
+      }else $('#positionMap').innerHTML='<div class="readout" style="padding:20px">Map library unavailable. Coordinate tracking remains active.</div>';
+      acquireLocation();
     },50);
-    $('#locatePlace').onclick=()=>locatePlace($('#locationSearch').value);
-    $('#locationSearch').addEventListener('keydown',event=>{ if(event.key==='Enter'){ event.preventDefault(); locatePlace(event.currentTarget.value); } });
     $('#retryLocation').onclick=acquireLocation;
-    $('#centerLocation').onclick=()=>{ if(appState.leafletMap&&appState.locationMarker) appState.leafletMap.setView(appState.locationMarker.getLatLng(),15); };
-  }
-  function setMapPosition(latitude,longitude,label,detail){
-    const coords=$('#coords'),data=$('#locationData'); if(!coords||!data)return;
-    coords.innerHTML=`${escapeHtml(label).toUpperCase()}<br>${latitude.toFixed(5)}° N<br>${longitude.toFixed(5)}° E`;
-    data.innerHTML=detail;
-    if(appState.leafletMap){
-      const latlng=[latitude,longitude];
-      if(appState.locationMarker) appState.locationMarker.setLatLng(latlng).setTooltipContent(label);
-      else appState.locationMarker=L.circleMarker(latlng,{radius:9,color:'#53e9ff',fillColor:'#53e9ff',fillOpacity:.35,weight:2}).addTo(appState.leafletMap).bindTooltip(label,{permanent:false});
-      appState.leafletMap.setView(latlng,15); setTimeout(()=>appState.leafletMap?.invalidateSize(),80);
-    }
-  }
-  async function locatePlace(rawQuery){
-    const query=String(rawQuery || '').trim(); const coords=$('#coords'),data=$('#locationData'); if(!query||!coords||!data)return;
-    appState.locationQuery=query; $('#locationSearch').value=query; coords.textContent='LOCATING…'; data.textContent=`Searching for ${query}…`;
-    const normalized=query.toLocaleLowerCase('en').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    if(normalized==='vaxjo' || normalized==='vaxjo, sweden'){
-      setMapPosition(56.8777,14.8091,'Växjö','SOURCE: <b>BUILT-IN DEMO FIX</b><br>STATUS: <b class="status-ok">LOCATED</b>');
-      log('Global Positioning located Växjö.','success'); return;
-    }
-    const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),10000);
-    try{
-      const response=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`,{headers:{'Accept':'application/json'},signal:controller.signal});
-      if(!response.ok) throw new Error(`Map search error ${response.status}`);
-      const results=await response.json(); if(!results.length) throw new Error('Place not found');
-      const result=results[0],latitude=Number(result.lat),longitude=Number(result.lon),label=result.display_name || query;
-      setMapPosition(latitude,longitude,label,'SOURCE: <b>OPENSTREETMAP</b><br>STATUS: <b class="status-ok">LOCATED</b>');
-      log(`Global Positioning located ${label}.`,'success');
-    }catch(error){ coords.textContent='NOT FOUND'; data.textContent=error.name==='AbortError'?'Map search timed out. Please retry.':error.message; log(`Map search failed: ${error.message}`,'error'); }
-    finally{ clearTimeout(timer); }
+    $('#centerLocation').onclick=()=>{ if(appState.leafletMap&&appState.locationMarker) appState.leafletMap.setView(appState.locationMarker.getLatLng(),17); };
   }
   function acquireLocation(){
     const coords=$('#coords'),data=$('#locationData'); if(!coords||!data)return;
-    coords.textContent='SEARCHING…'; data.textContent='Waiting for the optional device location service…';
+    coords.textContent='SEARCHING…'; data.textContent='Waiting for the device location service…';
     if(!navigator.geolocation){ coords.textContent='UNAVAILABLE'; data.textContent='This browser does not support geolocation.'; log('Global Positioning unavailable: Geolocation API missing.','error'); return; }
     navigator.geolocation.getCurrentPosition(position=>{
       if(appState.currentModule!=='location')return;
       const {latitude,longitude,accuracy,altitude,heading,speed}=position.coords;
-      setMapPosition(latitude,longitude,'Current position',`ACCURACY: <b>±${Math.round(accuracy)} m</b><br>ALTITUDE: <b>${altitude==null?'N/A':altitude.toFixed(1)+' m'}</b><br>HEADING: <b>${heading==null?'N/A':heading.toFixed(0)+'°'}</b><br>SPEED: <b>${speed==null?'N/A':speed.toFixed(1)+' m/s'}</b><br>FIX: <b class="status-ok">${new Date(position.timestamp).toLocaleTimeString('en-GB')}</b>`);
+      coords.innerHTML=`${latitude.toFixed(6)}° N<br>${longitude.toFixed(6)}° E`;
+      data.innerHTML=`ACCURACY: <b>±${Math.round(accuracy)} m</b><br>ALTITUDE: <b>${altitude==null?'N/A':altitude.toFixed(1)+' m'}</b><br>HEADING: <b>${heading==null?'N/A':heading.toFixed(0)+'°'}</b><br>SPEED: <b>${speed==null?'N/A':speed.toFixed(1)+' m/s'}</b><br>FIX: <b class="status-ok">${new Date(position.timestamp).toLocaleTimeString('en-GB')}</b>`;
+      if(appState.leafletMap){ const latlng=[latitude,longitude]; if(appState.locationMarker)appState.locationMarker.setLatLng(latlng);else appState.locationMarker=L.circleMarker(latlng,{radius:9,color:'#53e9ff',fillColor:'#53e9ff',fillOpacity:.35,weight:2}).addTo(appState.leafletMap).bindTooltip('JARVIS POSITION FIX',{permanent:false}); L.circle(latlng,{radius:accuracy,color:'#53e9ff',fillColor:'#53e9ff',fillOpacity:.07,weight:1}).addTo(appState.leafletMap); appState.leafletMap.setView(latlng,17); }
       log(`Global Positioning fix acquired (±${Math.round(accuracy)} m).`,'success');
     },error=>{
-      coords.textContent='NO FIX'; const messages={1:'Location permission was denied. Place search still works without it.',2:'The device could not determine its current position.',3:'The location request timed out. Retry with location services enabled.'}; data.textContent=messages[error.code]||error.message; log(`Global Positioning failed: ${messages[error.code]||error.message}`,'error');
+      coords.textContent='NO FIX'; const messages={1:'Location permission was denied. Allow location access in the browser and retry.',2:'The device could not determine its current position.',3:'The location request timed out. Retry with location services enabled.'}; data.textContent=messages[error.code]||error.message; log(`Global Positioning failed: ${messages[error.code]||error.message}`,'error');
     },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
   }
 
