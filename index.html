@@ -133,7 +133,7 @@
     currentModule: null, recognition: null, recognitionWanted: false, recognitionRunning: false,
     wakeUntil: 0, speaking: false, mediaStream: null, visionLoop: 0, visionTask: null,
     leafletMap: null, locationMarker: null, locationQuery: 'Växjö', voices: [], commandBusy: false,
-    lastVoiceText: '', lastVoiceAt: 0,
+    lastVoiceText: '', lastVoiceAt: 0, speechToken: 0, recognitionRestartTimer: 0, recognitionRetryDelay: 500,
     settings: { voiceName: 'Chrome OS US English 5', rate: 0.96, pitch: 0.92, volume: 1 }
   };
 
@@ -175,8 +175,10 @@
   function speak(text, options={}){
     return new Promise(resolve => {
       if(!('speechSynthesis' in window) || !text){ resolve(); return; }
+      const speechToken=++appState.speechToken;
       appState.speaking = true;
-      if(appState.recognitionRunning){ try{ appState.recognition?.stop(); }catch(_){} }
+      clearTimeout(appState.recognitionRestartTimer); appState.recognitionRestartTimer=0;
+      if(appState.recognitionRunning){ try{ appState.recognition?.abort(); }catch(_){} }
       speechSynthesis.cancel();
       setCoreState('VOICE OUTPUT ACTIVE','speaking');
       const utterance = new SpeechSynthesisUtterance(text);
@@ -185,7 +187,7 @@
       utterance.rate = Number(appState.settings.rate) || .96;
       utterance.pitch = Number(appState.settings.pitch) || .92;
       utterance.volume = Number(appState.settings.volume) || 1;
-      const done = () => { appState.speaking=false; setCoreState('AWAITING COMMAND'); resolve(); if(appState.recognitionWanted) setTimeout(startRecognition,400); };
+      const done = () => { if(speechToken!==appState.speechToken){ resolve(); return; } appState.speaking=false; setCoreState('AWAITING COMMAND'); resolve(); if(appState.recognitionWanted) scheduleRecognitionRestart(650); };
       utterance.onend = done; utterance.onerror = done;
       speechSynthesis.speak(utterance);
     });
@@ -273,15 +275,25 @@
     else openModule('location');
   }
 
+  function scheduleRecognitionRestart(delay=500){
+    clearTimeout(appState.recognitionRestartTimer); appState.recognitionRestartTimer=0;
+    if(!appState.recognitionWanted || appState.speaking) return;
+    appState.recognitionRestartTimer=setTimeout(()=>{ appState.recognitionRestartTimer=0; startRecognition(); },delay);
+  }
   function initRecognition(){
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if(!SpeechRecognition){ $('#voiceStatus').textContent='UNAVAILABLE'; log('Speech recognition is unavailable in this browser.','error'); return; }
     const rec = new SpeechRecognition();
     rec.lang='en-US'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
-    rec.onstart=()=>{ appState.recognitionRunning=true; $('#voiceStatus').textContent='LISTENING'; $('#microphoneButton').classList.add('active'); setCoreState('LISTENING','listening'); };
-    rec.onend=()=>{ appState.recognitionRunning=false; $('#microphoneButton').classList.remove('active'); if(!appState.speaking) setCoreState('AWAITING COMMAND'); if(appState.recognitionWanted && !appState.speaking) setTimeout(startRecognition,500); };
-    rec.onerror=event=>{ if(!['no-speech','aborted'].includes(event.error)) log(`Voice recognition: ${event.error}`,'error'); if(['not-allowed','service-not-allowed'].includes(event.error)){ appState.recognitionWanted=false; $('#voiceStatus').textContent='BLOCKED'; } };
+    rec.onstart=()=>{ appState.recognitionRunning=true; appState.recognitionRetryDelay=500; if(appState.speaking){ try{rec.abort();}catch(_){} return; } $('#voiceStatus').textContent='LISTENING'; $('#microphoneButton').classList.add('active'); setCoreState('LISTENING','listening'); };
+    rec.onend=()=>{ appState.recognitionRunning=false; $('#microphoneButton').classList.remove('active'); if(!appState.speaking) setCoreState('AWAITING COMMAND'); if(appState.recognitionWanted && !appState.speaking) scheduleRecognitionRestart(appState.recognitionRetryDelay); };
+    rec.onerror=event=>{
+      if(['not-allowed','service-not-allowed'].includes(event.error)){ appState.recognitionWanted=false; clearTimeout(appState.recognitionRestartTimer); $('#voiceStatus').textContent='BLOCKED'; log(`Voice recognition: ${event.error}`,'error'); return; }
+      if(event.error==='network'){ appState.recognitionRetryDelay=1500; $('#voiceStatus').textContent='RECONNECTING'; log('Voice recognition network interrupted. Reconnecting…','error'); return; }
+      if(!['no-speech','aborted'].includes(event.error)) log(`Voice recognition: ${event.error}`,'error');
+    };
     rec.onresult=event=>{
+      if(appState.speaking){ try{rec.abort();}catch(_){} return; }
       let finalText=''; let interim='';
       for(let i=event.resultIndex;i<event.results.length;i++){ const t=event.results[i][0].transcript; if(event.results[i].isFinal) finalText+=t; else interim+=t; }
       if(interim) $('#stateLabel').textContent=interim.slice(0,48).toUpperCase();
@@ -299,13 +311,14 @@
     appState.recognition=rec;
   }
   function startRecognition(){
-    if(!appState.recognition || appState.recognitionRunning || appState.speaking) return;
-    try{ appState.recognition.start(); }catch(_){}
+    if(!appState.recognition || appState.recognitionRunning || appState.speaking || !appState.recognitionWanted) return;
+    clearTimeout(appState.recognitionRestartTimer); appState.recognitionRestartTimer=0;
+    try{ appState.recognition.start(); }catch(_){ scheduleRecognitionRestart(750); }
   }
   function toggleRecognition(){
     appState.recognitionWanted=!appState.recognitionWanted;
     if(appState.recognitionWanted){ startRecognition(); log('Voice interface armed.','success'); }
-    else{ try{appState.recognition?.stop();}catch(_){} $('#voiceStatus').textContent='STANDBY'; log('Voice interface on standby.'); }
+    else{ clearTimeout(appState.recognitionRestartTimer); appState.recognitionRestartTimer=0; try{appState.recognition?.stop();}catch(_){} $('#voiceStatus').textContent='STANDBY'; log('Voice interface on standby.'); }
   }
 
   const moduleNames={radar:'TACTICAL RADAR // CLASSROOM SCAN',identify:'IDENTIFY EBBE // FACIAL ANALYSIS',gesture:'GESTURE CONTROL // HAND TRACKING',location:'GLOBAL POSITIONING // LIVE GEOLOCATION',classroom:'GOOGLE CLASSROOM // SECURE LAUNCH',presentation:'PRESENTATION MODE',war:'WAR MODE',diagnostics:'SYSTEM DIAGNOSTICS',memory:'LOCAL MEMORY',settings:'VOICE & SYSTEM SETTINGS',shutdown:'SHUT DOWN'};
@@ -366,8 +379,8 @@
 
   async function getVisionLibrary(){
     if(window.__jarvisVision) return window.__jarvisVision;
-    const lib=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/+esm');
-    const resolver=await lib.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22/wasm');
+    const lib=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/vision_bundle.mjs');
+    const resolver=await lib.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm');
     window.__jarvisVision={lib,resolver}; return window.__jarvisVision;
   }
   async function initVision(mode){
@@ -378,7 +391,7 @@
       appState.mediaStream=stream; const video=$('#visionVideo'); video.srcObject=stream; await video.play();
       status.textContent='CAMERA ONLINE // LOADING TRACKER';
       const {lib,resolver}=await getVisionLibrary();
-      if(mode==='gesture') appState.visionTask=await lib.GestureRecognizer.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});
+      if(mode==='gesture') appState.visionTask=await lib.GestureRecognizer.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/gesture_recognizer.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});
       else appState.visionTask=await lib.FaceLandmarker.createFromOptions(resolver,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:false});
       status.textContent='TRACKER ONLINE // LIVE ANALYSIS';
       runVisionLoop(mode,video,$('#visionCanvas'));
